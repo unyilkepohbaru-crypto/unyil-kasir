@@ -42,15 +42,18 @@ if($('calcTotal'))$('calcTotal').textContent=money(t);
 if($('calcPaid'))$('calcPaid').textContent=money(paid);
 if($('calcChange'))$('calcChange').textContent=money(change);
 }
-document.addEventListener('click',e=>{
-const key=e.target.closest('[data-pad]');if(!key)return;
-if(paymentMethod!=='Tunai'){toast('Kalkulator angka hanya untuk pembayaran tunai');return}
-const v=key.dataset.pad;let current=String($('paid').value||'');
+function pressCashKey(v){
+if(paymentMethod!=='Tunai'){paymentMethod='Tunai';document.querySelectorAll('[data-payment]').forEach(x=>x.classList.toggle('selected',x.dataset.payment==='Tunai'));$('paymentConfirmWrap').hidden=true;$('paymentConfirmed').checked=false;$('paid').disabled=false;}
+let current=String($('paid').value||'');
 if(v==='clear')current='';
 else if(v==='back')current=current.slice(0,-1);
 else current+=v;
 $('paid').value=current.replace(/^0+(?=\\d)/,'');
 calcChange();
+}
+document.querySelectorAll('[data-pad]').forEach(key=>{
+key.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();pressCashKey(key.dataset.pad)});
+key.disabled=false;
 });
 document.querySelectorAll('[data-payment]').forEach(b=>b.onclick=()=>{paymentMethod=b.dataset.payment;document.querySelectorAll('[data-payment]').forEach(x=>x.classList.toggle('selected',x===b));$('paymentConfirmWrap').hidden=paymentMethod==='Tunai';$('paymentConfirmed').checked=false;$('paid').placeholder=paymentMethod==='Tunai'?'Uang diterima (Rp)':'Nominal pembayaran';calcChange()});
 $('paid').oninput=calcChange;$('paid').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('checkout').click()}};$('searchProduct').oninput=renderChoices;$('manageSearch').oninput=async()=>{let q=$('manageSearch').value.toLowerCase();$('productList').innerHTML=(await products()).filter(p=>p.name.toLowerCase().includes(q)||(p.barcode||'').includes(q)).map(p=>`<div class="line"><div><b>${esc(p.name)}</b><small>Kode: ${esc(p.barcode||'-')} • Stok: ${p.stock} • ${money(p.price)}</small></div><button data-del="${p.id}">Hapus</button></div>`).join('')};
