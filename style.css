@@ -58,3 +58,5 @@
   #kasir { display: block; }
   .sale-left, .sale-right { display: block; }
 }
+
+.camera-choice{width:100%;min-height:42px;margin:6px 0 10px;padding:9px;border:1px solid #93c5fd;border-radius:10px;background:#eff6ff;color:#075985;font-weight:700}
