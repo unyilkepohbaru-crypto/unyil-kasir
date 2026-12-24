@@ -38,6 +38,10 @@
   #kasir { display: grid; grid-template-columns: minmax(0, 1fr) minmax(220px, .9fr); gap: 10px; align-items: start; }
   #kasir.page.active { display: grid !important; }
   .sale-left, .sale-right { min-width: 0; }
+  /* Keep the live barcode camera preview on the left transaction column. */
+  #scanner { display: block; width: 100%; height: min(36vh, 260px); max-height: 260px; object-fit: contain; margin: 10px 0; background: #0b1220; border-radius: 12px; }
+  #scanner[hidden] { display: none !important; }
+
   .sale-left .panel, .sale-right .panel { margin-bottom: 12px; }
   .sale-right .panel { position: sticky; top: 58px; max-height: calc(100dvh - 76px); overflow-y: auto; }
   .cash-calculator { margin-top: 8px; }
