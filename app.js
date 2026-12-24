@@ -40,10 +40,11 @@ document.addEventListener('click',async e=>{let a=e.target.closest('[data-add]')
 $('stockSearch').oninput=()=>{selectedStockId=null;$('stockSelected').textContent='Pilih barang dari daftar.';renderStockChoices()};
 $('stockSearch').onkeydown=async e=>{if(e.key==='Enter'){e.preventDefault();let q=$('stockSearch').value.trim().toLowerCase(),ps=await products(),p=ps.find(x=>(x.barcode||'').toLowerCase()===q)||ps.find(x=>x.name.toLowerCase()===q);if(p)selectStockProduct(p.id);else toast('Barang tidak ditemukan')}}; 
 $('stockForm').onsubmit=async e=>{e.preventDefault();let id=selectedStockId,qty=+$('stockQty').value,p=(await products()).find(x=>x.id===id);if(!p){toast('Pilih barang dengan nama atau barcode dahulu');return}if(qty<1)return;p.stock+=qty;await put('products',p);await put('stock',{productId:id,name:p.name,qty,date:new Date().toISOString()});e.target.reset();selectedStockId=null;$('stockSelected').textContent='Belum ada barang dipilih.';toast('Stok '+p.name+' berhasil ditambahkan');render()};
-function printReceipt(sale,w){
+function printReceipt(sale,w,forcePrint=false){
 let rows=sale.items.map(i=>'<tr><td>'+esc(i.name)+'<br><small>'+i.qty+' x '+money(i.price)+'</small></td><td style="text-align:right">'+money(i.qty*i.price)+'</td></tr>').join('');
 let storeName=esc(sale.storeName||getStoreName()),storeAddress=esc(sale.storeAddress||getStoreAddress());
-let html='<!doctype html><html lang="id"><head><meta charset="utf-8"><title>Struk '+storeName+'</title><style>body{font:13px Arial,sans-serif;color:#000;width:280px;margin:12px auto}h2,p{text-align:center;margin:4px 0}hr{border:0;border-top:1px dashed #000;margin:10px 0}table{width:100%;border-collapse:collapse}td{padding:5px 0;vertical-align:top}.sum td{font-weight:bold}.center{text-align:center;font-size:11px}@media print{body{width:100%;margin:0}@page{margin:5mm}}</style></head><body><h2>'+storeName+'</h2>'+(storeAddress?'<p>'+storeAddress+'</p>':'')+'<p>STRUK PEMBELIAN</p><hr><p style="text-align:left">Tanggal: '+new Date(sale.date).toLocaleString('id-ID')+'</p><hr><table>'+rows+'</table><hr><table class="sum"><tr><td>METODE BAYAR</td><td style="text-align:right">'+esc(sale.paymentMethod||'Tunai')+'</td></tr><tr><td>TOTAL</td><td style="text-align:right">'+money(sale.total)+'</td></tr><tr><td>UANG DITERIMA</td><td style="text-align:right">'+money(sale.paid)+'</td></tr><tr><td>KEMBALIAN</td><td style="text-align:right">'+money(sale.change)+'</td></tr></table><hr><p class="center">Barang yang sudah dibeli tidak dapat ditukar<br>Terima kasih 🙏</p><script>window.onload=function(){setTimeout(function(){window.print()},300)};<\/script></body></html>';
+let paper=localStorage.getItem('unyilKasirPrinterPaper')||'driver',paperWidth=paper==='58'?'58mm':paper==='80'?'80mm':'auto';
+let html='<!doctype html><html lang="id"><head><meta charset="utf-8"><title>Struk '+storeName+'</title><style>body{font:13px Arial,sans-serif;color:#000;width:'+paperWidth+';max-width:100%;margin:12px auto}h2,p{text-align:center;margin:4px 0}hr{border:0;border-top:1px dashed #000;margin:10px 0}table{width:100%;border-collapse:collapse}td{padding:5px 0;vertical-align:top}.sum td{font-weight:bold}.center{text-align:center;font-size:11px}@media print{body{width:100%;margin:0}@page{size:'+paperWidth+' auto;margin:3mm}}</style></head><body><h2>'+storeName+'</h2>'+(storeAddress?'<p>'+storeAddress+'</p>':'')+'<p>STRUK PEMBELIAN</p><hr><p style="text-align:left">Tanggal: '+new Date(sale.date).toLocaleString('id-ID')+'</p><hr><table>'+rows+'</table><hr><table class="sum"><tr><td>METODE BAYAR</td><td style="text-align:right">'+esc(sale.paymentMethod||'Tunai')+'</td></tr><tr><td>TOTAL</td><td style="text-align:right">'+money(sale.total)+'</td></tr><tr><td>UANG DITERIMA</td><td style="text-align:right">'+money(sale.paid)+'</td></tr><tr><td>KEMBALIAN</td><td style="text-align:right">'+money(sale.change)+'</td></tr></table><hr><p class="center">Barang yang sudah dibeli tidak dapat ditukar<br>Terima kasih 🙏</p><script>window.onload=function(){if(${forcePrint?'true':'false'}||localStorage.getItem('unyilKasirAutoPrint')!=='false'){setTimeout(function(){window.print()},300)}};<\/script></body></html>';
 if(w){w.document.open();w.document.write(html);w.document.close()}
 else{toast('Popup cetak diblokir. Izinkan popup untuk mencetak struk.')}
 }
@@ -66,7 +67,34 @@ async function renderStock(){let ss=(await all('stock')).sort((a,b)=>b.date.loca
 $('exportCsv').onclick=async()=>{let ss=await all('sales'),rows=[['Tanggal','Barang','Jumlah','Harga','Total Transaksi']];ss.forEach(s=>s.items.forEach(i=>rows.push([s.date,i.name,i.qty,i.price,s.total])));let csv=rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(';')).join('\n'),a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}));a.download='laporan-unyil-kasir.csv';a.click();URL.revokeObjectURL(a.href)};
 document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab,.page').forEach(x=>x.classList.remove('active'));b.classList.add('active');$(b.dataset.page).classList.add('active');render()});
 $('cameraBtn').onclick=async()=>{if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;$('scanner').hidden=true;$('cameraBtn').textContent='Kamera';return}if(!('BarcodeDetector'in window)){toast('Pemindai kamera belum didukung browser ini. Gunakan scanner USB/Bluetooth atau ketik barcode.');return}try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});let v=$('scanner');v.srcObject=stream;v.hidden=false;await v.play();$('cameraBtn').textContent='Tutup kamera';let detector=new BarcodeDetector();let scan=async()=>{if(!stream)return;try{let codes=await detector.detect(v);if(codes.length){$('scanInput').value=codes[0].rawValue;$('addBarcode').click();$('cameraBtn').click();return}}catch{}requestAnimationFrame(scan)};scan()}catch{toast('Tidak dapat membuka kamera. Izinkan akses kamera.')}}
-$('storeName').value=getStoreName();$('storeAddress').value=getStoreAddress();
+$('storeName').value=getStoreName();$('storeAddress').value=getStoreAddress();loadPrinterSettings();
+function loadPrinterSettings(){
+ $('printerConnection').value=localStorage.getItem('unyilKasirPrinterConnection')||'system';
+ $('printerPaper').value=localStorage.getItem('unyilKasirPrinterPaper')||'driver';
+ $('autoPrint').checked=localStorage.getItem('unyilKasirAutoPrint')!=='false';
+ $('printerStatus').textContent=localStorage.getItem('unyilKasirPrinterSaved')==='yes'?'Pengaturan tersimpan. Gunakan printer bawaan perangkat untuk mencetak.':'Pengaturan printer belum disimpan.';
+ updatePrinterHelp();
+}
+function updatePrinterHelp(){
+ let type=$('printerConnection').value;
+ $('printerHelp').textContent=type==='system'?'Pilih printer USB atau Bluetooth yang sudah dipasang sebagai printer bawaan di pengaturan perangkat.':type==='usb'?'Sambungkan printer melalui kabel USB/OTG dan pasang driver atau layanan cetak perangkat terlebih dahulu.':'Pasangkan printer Bluetooth melalui pengaturan Bluetooth perangkat, lalu pilih sebagai printer bawaan/layanan cetak.';
+}
+$('printerConnection').onchange=updatePrinterHelp;
+$('savePrinter').onclick=()=>{
+ localStorage.setItem('unyilKasirPrinterConnection',$('printerConnection').value);
+ localStorage.setItem('unyilKasirPrinterPaper',$('printerPaper').value);
+ localStorage.setItem('unyilKasirAutoPrint',$('autoPrint').checked?'true':'false');
+ localStorage.setItem('unyilKasirPrinterSaved','yes');
+ $('printerStatus').textContent='Pengaturan tersimpan. Pastikan printer sudah dipilih di pengaturan perangkat.';
+ toast('Pengaturan printer disimpan');
+};
+$('testPrint').onclick=()=>{
+ let sample={date:new Date().toISOString(),items:[{name:'TES CETAK UNYIL KASIR',qty:1,price:1000}],total:1000,paid:1000,change:0,paymentMethod:'TES',storeName:getStoreName(),storeAddress:getStoreAddress()};
+ let w=window.open('','_blank','width=420,height=700');
+ if(!w){toast('Izinkan popup untuk melakukan tes cetak');return}
+ printReceipt(sample,w,true);
+};
+
 $('storeForm').onsubmit=e=>{e.preventDefault();localStorage.setItem('unyilKasirStoreName',$('storeName').value.trim()||'UNYIL PRINTING');localStorage.setItem('unyilKasirStoreAddress',$('storeAddress').value.trim());toast('Identitas toko untuk struk berhasil disimpan')};
 window.addEventListener('online',()=>{$('net').textContent='ONLINE'});window.addEventListener('offline',()=>{$('net').textContent='OFFLINE SIAP'});
 (async()=>{await openDB();$('net').textContent=navigator.onLine?'ONLINE':'OFFLINE SIAP';await render();if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{})})().catch(e=>toast('Database gagal dibuka: '+e.message));
