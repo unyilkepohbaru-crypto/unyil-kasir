@@ -36,7 +36,7 @@
   main { max-width: none; width: 100%; padding: 12px 18px 24px; }
   .page { max-width: none; width: 100%; padding: 14px 18px; }
   #kasir { display: grid; grid-template-columns: minmax(0, 1fr) minmax(220px, .9fr); gap: 10px; align-items: start; }
-  #kasir.page.active { display: grid; }
+  #kasir.page.active { display: grid !important; }
   .sale-left, .sale-right { min-width: 0; }
   .sale-left .panel, .sale-right .panel { margin-bottom: 12px; }
   .sale-right .panel { position: sticky; top: 58px; max-height: calc(100dvh - 76px); overflow-y: auto; }
