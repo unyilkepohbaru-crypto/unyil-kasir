@@ -70,6 +70,12 @@ $('cameraBtn').onclick=async()=>{if(stream){stream.getTracks().forEach(t=>t.stop
 $('storeName').value=getStoreName();$('storeAddress').value=getStoreAddress();$('storeNameTop').value=getStoreName();$('storeNameTop').onchange=()=>{let name=$('storeNameTop').value.trim()||'UNYIL PRINTING';$('storeNameTop').value=name;$('storeName').value=name;localStorage.setItem('unyilKasirStoreName',name);toast('Nama toko berhasil diganti')};loadPrinterSettings();
 let activeUsbPrinter=null;
 let activeBluetoothPrinter=null;
+function setDetectedPrinter(name,value){
+ const select=$('detectedPrinterSelect');if(!select)return;
+ const old=select.value;select.innerHTML='';
+ const empty=document.createElement('option');empty.value='';empty.textContent='Belum ada printer terdeteksi';select.appendChild(empty);
+ if(name){const option=document.createElement('option');option.value=value||name;option.textContent=name;select.appendChild(option);select.value=option.value;localStorage.setItem('unyilKasirDetectedPrinter',name)}else{localStorage.removeItem('unyilKasirDetectedPrinter')}
+}
 function showDetectedPrinter(message,connected){
  $('printerDetected').textContent=message;
  const badge=$('printerBadge');
@@ -79,17 +85,17 @@ async function refreshPrinterDetection(){
  let devices=[];
  try{if(navigator.usb){const usb=await navigator.usb.getDevices();usb.forEach(d=>devices.push('USB '+(d.productName||'Printer USB')))}}catch(e){}
  try{if(navigator.bluetooth&&navigator.bluetooth.getDevices){const bt=await navigator.bluetooth.getDevices();bt.forEach(d=>devices.push('Bluetooth '+(d.name||'Perangkat Bluetooth')))}}catch(e){}
- if(devices.length)showDetectedPrinter('Perangkat diizinkan browser: '+devices.join(', ')+'. Perangkat ditemukan, belum tentu mendukung cetak struk.',true);
- else showDetectedPrinter('Belum ada printer yang diizinkan/ditemukan. Tekan DETEKSI USB atau DETEKSI BLUETOOTH.',false);
+ if(devices.length){setDetectedPrinter(devices[0],devices[0]);showDetectedPrinter('Perangkat diizinkan browser: '+devices.join(', ')+'. Perangkat ditemukan, belum tentu mendukung cetak struk.',true)}
+ else{setDetectedPrinter('','');showDetectedPrinter('Belum ada printer yang diizinkan/ditemukan. Tekan DETEKSI USB atau DETEKSI BLUETOOTH.',false)}
 }
 async function detectUsbPrinter(){
  if(!navigator.usb){showDetectedPrinter('Browser/perangkat ini tidak mendukung deteksi USB WebUSB. Gunakan layanan cetak sistem atau aplikasi native.',false);return}
- try{activeUsbPrinter=await navigator.usb.requestDevice({filters:[]});showDetectedPrinter('USB terpilih: '+(activeUsbPrinter.productName||'Printer USB')+'. Perangkat terdeteksi, protokol cetak belum diuji.',true);activeUsbPrinter.addEventListener('disconnect',()=>{activeUsbPrinter=null;refreshPrinterDetection()},{once:true});}
+ try{activeUsbPrinter=await navigator.usb.requestDevice({filters:[]});setDetectedPrinter('USB • '+(activeUsbPrinter.productName||'Printer USB'),'usb');showDetectedPrinter('USB terpilih: '+(activeUsbPrinter.productName||'Printer USB')+'. Perangkat terdeteksi, protokol cetak belum diuji.',true);activeUsbPrinter.addEventListener('disconnect',()=>{activeUsbPrinter=null;refreshPrinterDetection()},{once:true});}
  catch(e){if(e.name!=='NotFoundError')showDetectedPrinter('Deteksi USB gagal: '+e.message,false);}
 }
 async function detectBluetoothPrinter(){
  if(!navigator.bluetooth){showDetectedPrinter('Browser ini tidak mendukung Web Bluetooth. Coba Chrome Android/komputer yang kompatibel.',false);return}
- try{activeBluetoothPrinter=await navigator.bluetooth.requestDevice({acceptAllDevices:true});showDetectedPrinter('Bluetooth terpilih: '+(activeBluetoothPrinter.name||'Perangkat Bluetooth')+'. Deteksi berhasil; cetak struk langsung belum tentu didukung.',true);activeBluetoothPrinter.addEventListener('gattserverdisconnected',()=>{activeBluetoothPrinter=null;refreshPrinterDetection()},{once:true});}
+ try{activeBluetoothPrinter=await navigator.bluetooth.requestDevice({acceptAllDevices:true});setDetectedPrinter('Bluetooth • '+(activeBluetoothPrinter.name||'Perangkat Bluetooth'),'bluetooth');showDetectedPrinter('Bluetooth terpilih: '+(activeBluetoothPrinter.name||'Perangkat Bluetooth')+'. Deteksi berhasil; cetak struk langsung belum tentu didukung.',true);activeBluetoothPrinter.addEventListener('gattserverdisconnected',()=>{activeBluetoothPrinter=null;refreshPrinterDetection()},{once:true});}
  catch(e){if(e.name!=='NotFoundError')showDetectedPrinter('Deteksi Bluetooth gagal: '+e.message,false);}
 }
 $('detectUsb').onclick=detectUsbPrinter;
@@ -101,6 +107,7 @@ function updatePrinterBadge(){
 $('printerQuick').onclick=()=>{document.querySelectorAll('.tab,.page').forEach(x=>x.classList.remove('active'));document.querySelector('[data-page="pengaturan"]').classList.add('active');$('pengaturan').classList.add('active');render()};
 function loadPrinterSettings(){
  $('printerConnection').value=localStorage.getItem('unyilKasirPrinterConnection')||'system';
+ const savedPrinter=localStorage.getItem('unyilKasirDetectedPrinter');if(savedPrinter)setDetectedPrinter(savedPrinter,savedPrinter);
  $('printerPaper').value=localStorage.getItem('unyilKasirPrinterPaper')||'driver';
  $('autoPrint').checked=localStorage.getItem('unyilKasirAutoPrint')!=='false';
  $('printerStatus').textContent=localStorage.getItem('unyilKasirPrinterSaved')==='yes'?'Pengaturan tersimpan. Gunakan printer bawaan perangkat untuk mencetak.':'Pengaturan printer belum disimpan.';
