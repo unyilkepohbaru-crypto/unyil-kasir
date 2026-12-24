@@ -9,7 +9,7 @@
 <body>
 <header class="top"><div><small>UNYIL PRINTING</small><h1>UNYIL KASIR</h1></div><span id="net" class="pill">OFFLINE SIAP</span></header>
 <nav class="tabs">
-<button class="tab active" data-page="kasir">Kasir</button><button class="tab" data-page="barang">Barang</button><button class="tab" data-page="stok">Stok</button><button class="tab" data-page="laporan">Laporan</button>
+<button class="tab active" data-page="kasir">Kasir</button><button class="tab" data-page="barang">Barang</button><button class="tab" data-page="stok">Stok</button><button class="tab" data-page="laporan">Laporan</button><button class="tab" data-page="pengaturan">Pengaturan</button>
 </nav>
 <main>
 <section id="kasir" class="page active">
@@ -33,6 +33,7 @@
 <button class="full">SIMPAN BARANG</button></form></div><div class="panel"><h2>Daftar barang</h2><input id="manageSearch" placeholder="Cari barang..."><div id="productList"></div></div></section>
 <section id="stok" class="page"><div class="panel"><h2>Tambah stok masuk</h2><form id="stockForm"><label>Pilih barang<select id="stockProduct" required></select></label><label>Jumlah masuk<input id="stockQty" type="number" min="1" required></label><button class="full">TAMBAH STOK</button></form></div><div class="panel"><h2>Riwayat stok</h2><div id="stockHistory"></div></div></section>
 <section id="laporan" class="page"><div class="stats"><div class="panel"><small>Omzet hari ini</small><strong id="todaySales">Rp0</strong></div><div class="panel"><small>Transaksi</small><strong id="todayCount">0</strong></div><div class="panel"><small>Jumlah barang</small><strong id="itemCount">0</strong></div></div><div class="panel"><h2>Riwayat transaksi</h2><button id="exportCsv" class="secondary">Unduh laporan CSV</button><div id="salesHistory"></div></div></section>
+<section id="pengaturan" class="page"><div class="panel"><h2>Pengaturan struk toko</h2><form id="storeForm"><label>Nama toko di struk<input id="storeName" maxlength="60" required placeholder="Contoh: UNYIL PRINTING"></label><label>Alamat toko (opsional)<input id="storeAddress" maxlength="120" placeholder="Alamat toko"></label><button class="full">SIMPAN IDENTITAS TOKO</button></form><p class="hint">Nama dan alamat ini akan dicetak pada setiap struk transaksi baru.</p></div></section>
 </main>
 <footer>UNYIL KASIR • Data tersimpan di perangkat ini</footer>
 <div id="toast" role="status"></div>
