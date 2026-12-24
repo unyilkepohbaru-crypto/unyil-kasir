@@ -1,5 +1,5 @@
 const DB='unyil-kasir-v1';let db,cart=[],stream=null,paymentMethod='Tunai',selectedStockId=null;
-const getStoreName=()=>localStorage.getItem('unyilKasirStoreName')||'UNYIL PRINTING';
+function updateTodayDate(){let el=$('todayDate');if(el)el.textContent=new Date().toLocaleDateString('id-ID',{weekday:'long',day:'2-digit',month:'long',year:'numeric'})}\nconst getStoreName=()=>localStorage.getItem('unyilKasirStoreName')||'UNYIL PRINTING';
 const getStoreAddress=()=>localStorage.getItem('unyilKasirStoreAddress')||'';
 const $=id=>document.getElementById(id),money=n=>'Rp'+Number(n||0).toLocaleString('id-ID'),today=()=>new Date().toISOString().slice(0,10);
 function toast(s){$('toast').textContent=s;$('toast').style.display='block';setTimeout(()=>$('toast').style.display='none',2400)}
@@ -227,4 +227,4 @@ $('testPrint').onclick=()=>{
 
 $('storeForm').onsubmit=e=>{e.preventDefault();localStorage.setItem('unyilKasirStoreName',$('storeName').value.trim()||'UNYIL PRINTING');$('storeNameTop').value=getStoreName();localStorage.setItem('unyilKasirStoreAddress',$('storeAddress').value.trim());toast('Identitas toko untuk struk berhasil disimpan')};
 window.addEventListener('online',()=>{$('net').textContent='ONLINE'});window.addEventListener('offline',()=>{$('net').textContent='OFFLINE SIAP'});
-(async()=>{await openDB();$('net').textContent=navigator.onLine?'ONLINE':'OFFLINE SIAP';await render();if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{})})().catch(e=>toast('Database gagal dibuka: '+e.message));
+updateTodayDate();setInterval(updateTodayDate,60000);\n(async()=>{await openDB();$('net').textContent=navigator.onLine?'ONLINE':'OFFLINE SIAP';await render();if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{})})().catch(e=>toast('Database gagal dibuka: '+e.message));
