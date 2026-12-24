@@ -63,3 +63,12 @@
 
 /* Keep inactive sections hidden on Android WebView regardless of orientation. */
 main > .page:not(.active) { display: none !important; }
+
+/* Landscape cashier: calculator alone on the right; payment controls below cart total on the left. */
+@media screen and (orientation: landscape) and (min-width: 400px) {
+  #kasir { grid-template-columns: minmax(0, 1fr) minmax(220px, .62fr); }
+  .sale-right .calculator-panel { position: sticky; top: 58px; max-height: calc(100dvh - 76px); overflow-y: auto; }
+  .sale-right .cash-calculator { margin-top: 0; }
+  .sale-left .payment-panel { margin-top: 0; }
+  .sale-left .payment-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
