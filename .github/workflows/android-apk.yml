@@ -47,14 +47,19 @@ jobs:
 
       - name: Apply UNYIL KASIR launcher icon
         run: |
-          for spec in "mdpi 48" "hdpi 72" "xhdpi 96" "xxhdpi 144" "xxxhdpi 192"; do
-            set -- $spec
-            density=$1
-            size=$2
-            mkdir -p "android/app/src/main/res/mipmap-$density"
-            convert -background none unyil-kasir-icon.svg -resize "${size}x${size}" "android/app/src/main/res/mipmap-$density/ic_launcher.png"
-            cp "android/app/src/main/res/mipmap-$density/ic_launcher.png" "android/app/src/main/res/mipmap-$density/ic_launcher_round.png"
-          done
+          npm install --no-save sharp
+          node --input-type=module <<'NODE'
+          import sharp from 'sharp';
+          import { mkdir, copyFile } from 'node:fs/promises';
+          const sizes = { mdpi: 48, hdpi: 72, xhdpi: 96, xxhdpi: 144, xxxhdpi: 192 };
+          for (const [density, size] of Object.entries(sizes)) {
+            const dir = `android/app/src/main/res/mipmap-${density}`;
+            await mkdir(dir, { recursive: true });
+            const output = `${dir}/ic_launcher.png`;
+            await sharp('unyil-kasir-icon.svg').resize(size, size).png().toFile(output);
+            await copyFile(output, `${dir}/ic_launcher_round.png`);
+          }
+          NODE
 
       - name: Add Android camera permission
         run: |
