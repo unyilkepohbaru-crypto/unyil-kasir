@@ -68,6 +68,14 @@ $('exportCsv').onclick=async()=>{let ss=await all('sales'),rows=[['Tanggal','Bar
 document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab,.page').forEach(x=>x.classList.remove('active'));b.classList.add('active');$(b.dataset.page).classList.add('active');render()});
 $('cameraBtn').onclick=async()=>{if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;$('scanner').hidden=true;$('cameraBtn').textContent='Kamera';return}if(!('BarcodeDetector'in window)){toast('Pemindai kamera belum didukung browser ini. Gunakan scanner USB/Bluetooth atau ketik barcode.');return}try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});let v=$('scanner');v.srcObject=stream;v.hidden=false;await v.play();$('cameraBtn').textContent='Tutup kamera';let detector=new BarcodeDetector();let scan=async()=>{if(!stream)return;try{let codes=await detector.detect(v);if(codes.length){$('scanInput').value=codes[0].rawValue;$('addBarcode').click();$('cameraBtn').click();return}}catch{}requestAnimationFrame(scan)};scan()}catch{toast('Tidak dapat membuka kamera. Izinkan akses kamera.')}}
 $('storeName').value=getStoreName();$('storeAddress').value=getStoreAddress();loadPrinterSettings();
+function updatePrinterBadge(){
+ const saved=localStorage.getItem('unyilKasirPrinterSaved')==='yes';
+ const el=$('printerBadge');
+ if(!el)return;
+ el.textContent=saved?'● PRINTER DIATUR • KONEKSI BELUM DIVERIFIKASI':'● PRINTER BELUM TERHUBUNG';
+ el.className='printer-badge '+(saved?'pending':'offline');
+}
+$('printerQuick').onclick=()=>{document.querySelectorAll('.tab,.page').forEach(x=>x.classList.remove('active'));document.querySelector('[data-page="pengaturan"]').classList.add('active');$('pengaturan').classList.add('active');render()};
 function loadPrinterSettings(){
  $('printerConnection').value=localStorage.getItem('unyilKasirPrinterConnection')||'system';
  $('printerPaper').value=localStorage.getItem('unyilKasirPrinterPaper')||'driver';
@@ -85,7 +93,7 @@ $('savePrinter').onclick=()=>{
  localStorage.setItem('unyilKasirPrinterPaper',$('printerPaper').value);
  localStorage.setItem('unyilKasirAutoPrint',$('autoPrint').checked?'true':'false');
  localStorage.setItem('unyilKasirPrinterSaved','yes');
- $('printerStatus').textContent='Pengaturan tersimpan. Pastikan printer sudah dipilih di pengaturan perangkat.';
+ $('printerStatus').textContent='Pengaturan tersimpan. Koneksi fisik printer belum dapat diverifikasi oleh versi web.';\n updatePrinterBadge();
  toast('Pengaturan printer disimpan');
 };
 $('testPrint').onclick=()=>{
