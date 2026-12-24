@@ -142,6 +142,7 @@ if($('calcPaid'))$('calcPaid').textContent=money(paid);
 if($('calcChange'))$('calcChange').textContent=money(change);
 }
 function pressCashKey(v){
+try{if(navigator.vibrate)navigator.vibrate(25)}catch(err){}
 if(paymentMethod!=='Tunai'){paymentMethod='Tunai';document.querySelectorAll('[data-payment]').forEach(x=>x.classList.toggle('selected',x.dataset.payment==='Tunai'));$('paymentConfirmWrap').hidden=true;$('paymentConfirmed').checked=false;$('paid').disabled=false;}
 let current=String($('paid').value||'');
 if(v==='clear')current='';
