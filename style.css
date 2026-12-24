@@ -29,3 +29,32 @@
 .monthly-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.monthly-stats>div{background:#eff6ff;border:1px solid #dbeafe;border-radius:12px;padding:12px;min-width:0}.monthly-stats small{display:block;color:#526273;font-size:12px}.monthly-stats strong{display:block;color:#075985;font-size:18px;overflow-wrap:anywhere;margin-top:5px}.monthly-stats>div:nth-child(3){background:#ecfdf5;border-color:#bbf7d0}.monthly-stats>div:nth-child(3) strong{color:#166534}@media(min-width:600px){.monthly-stats{grid-template-columns:repeat(5,minmax(0,1fr))}}
 
 .today-date{display:block;margin-top:3px;font-size:12px;letter-spacing:.2px;opacity:.92;font-weight:600}
+
+
+/* Responsive layout: landscape phones/tablets and wide desktop */
+@media (orientation: landscape) and (min-width: 650px) {
+  main { max-width: none; width: 100%; padding: 12px 18px 24px; }
+  .page { max-width: none; width: 100%; padding: 14px 18px; }
+  #kasir { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(310px, .85fr); gap: 14px; align-items: start; }
+  #kasir.page.active { display: grid; }
+  .sale-left, .sale-right { min-width: 0; }
+  .sale-left .panel, .sale-right .panel { margin-bottom: 12px; }
+  .sale-right .panel { position: sticky; top: 58px; max-height: calc(100dvh - 76px); overflow-y: auto; }
+  .cash-calculator { margin-top: 8px; }
+  .numeric-pad { grid-template-columns: repeat(3, minmax(0,1fr)); }
+  .numeric-pad button { min-height: 42px; padding: 7px 5px; }
+  .payment-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .stats { grid-template-columns: repeat(4,minmax(0,1fr)); }
+  .monthly-stats { grid-template-columns: repeat(5,minmax(0,1fr)); }
+  .tabs { width: 100%; }
+  .tab { max-width: none; }
+  #barang, #stok, #laporan, #pengaturan { max-width: none; width: 100%; }
+  #barang, #stok { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 14px; align-items: start; }
+  #laporan { display: block; }
+  #laporan .stats { margin: 12px 0; }
+  #pengaturan { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 14px; align-items: start; }
+}
+@media (orientation: portrait) {
+  #kasir { display: block; }
+  .sale-left, .sale-right { display: block; }
+}
