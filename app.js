@@ -29,6 +29,26 @@ box.hidden=low.length===0;
 box.innerHTML=low.length?'<b>⚠️ PERINGATAN STOK MENIPIS</b><div>'+low.map(p=>'<div class="low-stock-item"><span>'+esc(p.name)+'</span><strong>Sisa '+Number(p.stock)+'</strong></div>').join('')+'</div>':'';
 }
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+async function getBarcodeCameraConstraints(selectId){
+ const choice=$(selectId)?.value||'environment';
+ if(choice==='usb'){
+  if(!navigator.mediaDevices?.enumerateDevices)throw new Error('USB Camera tidak didukung perangkat ini');
+  const devices=await navigator.mediaDevices.enumerateDevices();
+  const usb=devices.find(d=>d.kind==='videoinput'&&/usb|uvc|external/i.test(d.label||''));
+  if(!usb)throw new Error('USB Camera belum terdeteksi. Sambungkan kamera OTG dan izinkan akses kamera.');
+  return {deviceId:{exact:usb.deviceId}};
+ }
+ return {facingMode:{ideal:choice}};
+}
+async function refreshBarcodeCameraChoices(){
+ for(const id of ['saleCameraChoice','productCameraChoice','stockCameraChoice']){
+  const sel=$(id);if(!sel)continue;
+  const usb=sel.querySelector('option[value="usb"]');if(!usb)continue;
+  try{const ds=await navigator.mediaDevices.enumerateDevices();const found=ds.some(d=>d.kind==='videoinput'&&/usb|uvc|external/i.test(d.label||''));usb.textContent=found?'USB Camera terdeteksi':'USB Camera (jika didukung HP)';}catch{}
+ }
+}
+document.addEventListener('change',e=>{if(e.target.matches('.camera-choice'))refreshBarcodeCameraChoices()});
+
 let productCameraStream=null,productScanBusy=false;
 async function toggleProductBarcodeCamera(){
  const btn=$('productCameraBtn'),video=$('productScanner');
@@ -37,7 +57,7 @@ async function toggleProductBarcodeCamera(){
  }
  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){toast('Kamera tidak tersedia. Buka halaman melalui HTTPS dan izinkan akses kamera.');return}
  try{
-  productCameraStream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'}}});
+  productCameraStream=await navigator.mediaDevices.getUserMedia({audio:false,video:await getBarcodeCameraConstraints('productCameraChoice')});
   video.srcObject=productCameraStream;video.hidden=false;await video.play();btn.textContent='TUTUP KAMERA';
   if(!('BarcodeDetector'in window)){toast('Kamera sudah terbuka. Untuk membaca barcode, perbarui Chrome ke versi terbaru.');return}
   const detector=new BarcodeDetector();
@@ -100,7 +120,7 @@ async function toggleStockBarcodeCamera(){
  }
  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){toast('Kamera tidak tersedia. Buka melalui HTTPS dan izinkan akses kamera.');return}
  try{
-  stockStream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'}}});
+  stockStream=await navigator.mediaDevices.getUserMedia({audio:false,video:await getBarcodeCameraConstraints('stockCameraChoice')});
   video.srcObject=stockStream;video.hidden=false;await video.play();btn.textContent='TUTUP KAMERA';
   if(!('BarcodeDetector'in window)){toast('Kamera sudah terbuka. Untuk membaca barcode, perbarui Chrome ke versi terbaru.');return}
   const detector=new BarcodeDetector();
@@ -159,8 +179,8 @@ $('reportMonth').onchange=renderReports;
 $('exportCsv').onclick=async()=>{let ss=await all('sales'),rows=[['Tanggal','Barang','Jumlah','Harga','Total Transaksi']];ss.forEach(s=>s.items.forEach(i=>rows.push([s.date,i.name,i.qty,i.price,s.total])));let csv=rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(';')).join('\n'),a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}));a.download='laporan-unyil-kasir.csv';a.click();URL.revokeObjectURL(a.href)};
 async function editProduct(id){let p=(await products()).find(x=>x.id===Number(id));if(!p)return;let name=prompt('Nama barang:',p.name);if(name===null)return;name=name.trim();if(!name){toast('Nama barang tidak boleh kosong');return}let barcode=prompt('Kode barcode:',p.barcode||'');if(barcode===null)return;barcode=barcode.trim();let ps=await products();if(barcode&&ps.some(x=>x.id!==p.id&&(x.barcode||'').trim().toLowerCase()===barcode.toLowerCase())){toast('Barcode sudah dipakai barang lain');return}let costText=prompt('Harga beli (Rp):',String(p.cost||0));if(costText===null)return;let priceText=prompt('Harga jual (Rp):',String(p.price||0));if(priceText===null)return;let cost=Number(costText),price=Number(priceText);if(!Number.isFinite(cost)||cost<0||!Number.isFinite(price)||price<0){toast('Harga harus berupa angka 0 atau lebih');return}p.name=name;p.barcode=barcode;p.cost=cost;p.price=price;await put('products',p);toast('Harga dan data barang berhasil diperbarui');render()}
 document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab,.page').forEach(x=>x.classList.remove('active'));b.classList.add('active');$(b.dataset.page).classList.add('active');render()});
-$('cameraBtn').onclick=async()=>{if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;$('scanner').pause();$('scanner').srcObject=null;$('scanner').hidden=true;$('cameraBtn').textContent='Kamera';return}if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){toast('Kamera tidak tersedia. Buka link HTTPS di Chrome dan izinkan akses kamera.');return}try{let v=$('scanner');v.hidden=false;stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'}}});v.srcObject=stream;await v.play();$('cameraBtn').textContent='Tutup kamera';if(!('BarcodeDetector'in window)){toast('Kamera terbuka, tetapi browser belum mendukung pembacaan barcode. Perbarui Chrome.');return}let detector=new BarcodeDetector();let scan=async()=>{if(!stream)return;try{let codes=await detector.detect(v);if(codes.length){$('scanInput').value=codes[0].rawValue;$('addBarcode').click();$('cameraBtn').click();return}}catch{}requestAnimationFrame(scan)};scan()}catch{toast('Tidak dapat membuka kamera. Izinkan akses kamera.')}}
-$('storeName').value=getStoreName();$('storeAddress').value=getStoreAddress();$('storeNameTop').value=getStoreName();$('storeNameTop').onchange=()=>{let name=$('storeNameTop').value.trim()||'UNYIL PRINTING';$('storeNameTop').value=name;$('storeName').value=name;localStorage.setItem('unyilKasirStoreName',name);toast('Nama toko berhasil diganti')};loadPrinterSettings();
+$('cameraBtn').onclick=async()=>{if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;$('scanner').pause();$('scanner').srcObject=null;$('scanner').hidden=true;$('cameraBtn').textContent='Kamera';return}if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){toast('Kamera tidak tersedia. Buka link HTTPS di Chrome dan izinkan akses kamera.');return}try{let v=$('scanner');v.hidden=false;stream=await navigator.mediaDevices.getUserMedia({audio:false,video:await getBarcodeCameraConstraints('saleCameraChoice')});v.srcObject=stream;await v.play();$('cameraBtn').textContent='Tutup kamera';if(!('BarcodeDetector'in window)){toast('Kamera terbuka, tetapi browser belum mendukung pembacaan barcode. Perbarui Chrome.');return}let detector=new BarcodeDetector();let scan=async()=>{if(!stream)return;try{let codes=await detector.detect(v);if(codes.length){$('scanInput').value=codes[0].rawValue;$('addBarcode').click();$('cameraBtn').click();return}}catch{}requestAnimationFrame(scan)};scan()}catch{toast('Tidak dapat membuka kamera. Izinkan akses kamera.')}}
+refreshBarcodeCameraChoices();$('storeName').value=getStoreName();$('storeAddress').value=getStoreAddress();$('storeNameTop').value=getStoreName();$('storeNameTop').onchange=()=>{let name=$('storeNameTop').value.trim()||'UNYIL PRINTING';$('storeNameTop').value=name;$('storeName').value=name;localStorage.setItem('unyilKasirStoreName',name);toast('Nama toko berhasil diganti')};loadPrinterSettings();
 let activeUsbPrinter=null;
 let activeBluetoothPrinter=null;
 function setDetectedPrinter(name,value){
