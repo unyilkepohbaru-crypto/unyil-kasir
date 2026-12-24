@@ -43,18 +43,13 @@ if($('calcPaid'))$('calcPaid').textContent=money(paid);
 if($('calcChange'))$('calcChange').textContent=money(change);
 }
 document.addEventListener('click',e=>{
-const key=e.target.closest('[data-cash]');if(!key)return;
-const action=key.dataset.cash,total=cart.reduce((s,p)=>s+p.qty*p.price,0);
-if(action==='clear')$('paid').value='';
-else if(action==='exact')$('paid').value=total;
-else $('paid').value=Number(action);
-calcChange();
-});
-document.addEventListener('click',e=>{
-const key=e.target.closest('[data-adjust]');if(!key)return;
-if(paymentMethod!=='Tunai'){toast('Penyesuaian hanya untuk pembayaran tunai');return}
-const current=Number($('paid').value||0),delta=Number(key.dataset.adjust);
-$('paid').value=Math.max(0,current+delta);
+const key=e.target.closest('[data-pad]');if(!key)return;
+if(paymentMethod!=='Tunai'){toast('Kalkulator angka hanya untuk pembayaran tunai');return}
+const v=key.dataset.pad;let current=String($('paid').value||'');
+if(v==='clear')current='';
+else if(v==='back')current=current.slice(0,-1);
+else current+=v;
+$('paid').value=current.replace(/^0+(?=\\d)/,'');
 calcChange();
 });
 document.querySelectorAll('[data-payment]').forEach(b=>b.onclick=()=>{paymentMethod=b.dataset.payment;document.querySelectorAll('[data-payment]').forEach(x=>x.classList.toggle('selected',x===b));$('paymentConfirmWrap').hidden=paymentMethod==='Tunai';$('paymentConfirmed').checked=false;$('paid').placeholder=paymentMethod==='Tunai'?'Uang diterima (Rp)':'Nominal pembayaran';calcChange()});
