@@ -28,6 +28,25 @@ box.hidden=low.length===0;
 box.innerHTML=low.length?'<b>⚠️ PERINGATAN STOK MENIPIS</b><div>'+low.map(p=>'<div class="low-stock-item"><span>'+esc(p.name)+'</span><strong>Sisa '+Number(p.stock)+'</strong></div>').join('')+'</div>':'';
 }
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+let productCameraStream=null;
+$('productCameraBtn').onclick=async()=>{
+ if(productCameraStream){productCameraStream.getTracks().forEach(t=>t.stop());productCameraStream=null;$('productScanner').hidden=true;$('productCameraBtn').textContent='KAMERA BARCODE';return}
+ if(!('BarcodeDetector'in window)){toast('Pemindai kamera belum didukung browser ini. Gunakan scanner USB/Bluetooth atau isi barcode manual.');return}
+ try{
+  productCameraStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}}});
+  let video=$('productScanner');video.srcObject=productCameraStream;video.hidden=false;await video.play();$('productCameraBtn').textContent='TUTUP KAMERA';
+  let detector=new BarcodeDetector();
+  let scanProduct=async()=>{
+   if(!productCameraStream)return;
+   try{let codes=await detector.detect(video);if(codes.length){
+    $('pBarcode').value=codes[0].rawValue;
+    productCameraStream.getTracks().forEach(t=>t.stop());productCameraStream=null;video.hidden=true;video.srcObject=null;$('productCameraBtn').textContent='KAMERA BARCODE';
+    $('pBarcode').focus();toast('Barcode terbaca: '+$('pBarcode').value);return;
+   }}catch{}
+   requestAnimationFrame(scanProduct);
+  };scanProduct();
+ }catch{productCameraStream=null;toast('Tidak dapat membuka kamera. Izinkan akses kamera pada browser.')}
+};
 $('productForm').onsubmit=async e=>{e.preventDefault();let p={name:$('pName').value.trim(),barcode:$('pBarcode').value.trim(),cost:+$('pCost').value,price:+$('pPrice').value,stock:+$('pStock').value};if(!p.name||p.price<0)return;let ps=await products();if(p.barcode&&ps.some(x=>x.barcode===p.barcode)){toast('Barcode sudah digunakan');return}await put('products',p);e.target.reset();$('pStock').value=0;toast('Barang berhasil disimpan');render()};
 async function renderChoices(){let q=$('searchProduct').value.trim().toLowerCase();if(!q){$('productChoices').innerHTML='';return}let ps=(await products()).filter(p=>p.name.toLowerCase().includes(q)||(p.barcode||'').toLowerCase().includes(q));$('productChoices').innerHTML=ps.slice(0,30).map(p=>`<div class="choice"><div><b>${esc(p.name)}</b><small> • ${money(p.price)}</small></div><button data-add="${p.id}" ${p.stock<1?'disabled':''}>Tambah</button></div>`).join('')||'<p class="empty">Barang tidak ditemukan.</p>'}
 async function addById(id){let p=(await products()).find(x=>x.id===Number(id));if(!p)return;if(p.stock<=0){toast('Stok habis');return}let c=cart.find(x=>x.id===p.id);if(c){if(c.qty>=p.stock){toast('Stok tidak cukup');return}c.qty++}else cart.push({...p,qty:1});renderCart()}
