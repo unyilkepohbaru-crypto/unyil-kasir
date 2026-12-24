@@ -23,3 +23,5 @@
 
 #stockCameraBtn{width:100%;min-height:48px;display:block;position:relative;z-index:3;pointer-events:auto;touch-action:manipulation;background:#075985;color:#fff;font-weight:800;border:2px solid #0284c7}
 #stockSelected{font-weight:800;color:#075985;background:#eff6ff;border-radius:10px;padding:12px;margin:10px 0}
+
+.product-actions{display:flex;gap:6px;flex-shrink:0}.product-actions button{padding:8px 10px;font-size:12px}.product-actions .edit-product{background:#dbeafe;color:#075985}
