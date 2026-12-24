@@ -26,7 +26,15 @@
 <button type="button" class="payment-option" data-payment="E-Wallet"><span class="pay-icon">📱</span><b>E-Wallet</b><small>DANA / OVO / GoPay</small></button>
 </div>
 <div id="paymentConfirmWrap" class="payment-confirm" hidden><label class="confirm-check"><input id="paymentConfirmed" type="checkbox"> Pembayaran sudah diterima / berhasil dicek</label><small>Pastikan uang masuk ke rekening atau aplikasi toko sebelum menyelesaikan transaksi.</small></div>
-<div class="scanrow"><input id="paid" type="number" min="0" placeholder="Uang diterima (Rp)"><button id="checkout">BAYAR</button></div><p id="change" class="hint">Kembalian: Rp0</p></div>
+<div class="scanrow"><input id="paid" type="number" min="0" placeholder="Uang diterima (Rp)"><button id="checkout">BAYAR</button></div><p id="change" class="hint change-display">Kembalian: Rp0</p>
+<div class="cash-calculator"><h3>Kalkulator pembayaran</h3><p class="hint">Pilih nominal cepat atau masukkan uang diterima di kolom atas.</p><div class="cash-keys">
+<button type="button" data-cash="exact" class="secondary">UANG PAS</button>
+<button type="button" data-cash="10000" class="secondary">10.000</button>
+<button type="button" data-cash="20000" class="secondary">20.000</button>
+<button type="button" data-cash="50000" class="secondary">50.000</button>
+<button type="button" data-cash="100000" class="secondary">100.000</button>
+<button type="button" data-cash="clear" class="cash-clear">HAPUS</button>
+</div><div class="cash-summary"><span>Total belanja</span><b id="calcTotal">Rp0</b><span>Uang diterima</span><b id="calcPaid">Rp0</b><span>Kembalian</span><b id="calcChange">Rp0</b></div></div></div>
 </section>
 <section id="barang" class="page"><div class="panel"><h2>Input barang baru</h2><form id="productForm">
 <label>Nama barang<input id="pName" required placeholder="Contoh: Kertas A4"></label>
