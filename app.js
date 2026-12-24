@@ -93,7 +93,8 @@ $('savePrinter').onclick=()=>{
  localStorage.setItem('unyilKasirPrinterPaper',$('printerPaper').value);
  localStorage.setItem('unyilKasirAutoPrint',$('autoPrint').checked?'true':'false');
  localStorage.setItem('unyilKasirPrinterSaved','yes');
- $('printerStatus').textContent='Pengaturan tersimpan. Koneksi fisik printer belum dapat diverifikasi oleh versi web.';\n updatePrinterBadge();
+ $('printerStatus').textContent='Pengaturan tersimpan. Koneksi fisik printer belum dapat diverifikasi oleh versi web.';
+ updatePrinterBadge();
  toast('Pengaturan printer disimpan');
 };
 $('testPrint').onclick=()=>{
