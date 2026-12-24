@@ -58,16 +58,21 @@
 <div id="toast" role="status"></div>
 <script src="app.js"></script>
 <script>
-// Fallback navigation: keep menu tabs responsive even if another app feature fails.
+// Reliable navigation for web and Android WebView.
 document.addEventListener('click',function(event){
- const tab=event.target.closest && event.target.closest('.tab[data-page]');
+ const tab=event.target.closest && event.target.closest('.tabs .tab[data-page]');
  if(!tab)return;
- const pageId=tab.getAttribute('data-page');
- const page=document.getElementById(pageId);
+ const page=document.getElementById(tab.dataset.page);
  if(!page)return;
+ event.preventDefault();
+ event.stopPropagation();
+ event.stopImmediatePropagation();
  document.querySelectorAll('.tabs .tab').forEach(function(item){item.classList.toggle('active',item===tab)});
  document.querySelectorAll('main .page').forEach(function(item){item.classList.toggle('active',item===page)});
-});
+ try {
+  if(typeof render==='function') Promise.resolve(render()).catch(function(err){console.error(err)});
+ } catch(err) { console.error(err); }
+},true);
 </script>
 
 </body></html>
