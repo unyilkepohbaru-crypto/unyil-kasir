@@ -18,3 +18,5 @@
 .numeric-pad{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:10px}
 .numeric-pad button{min-height:48px;font-size:20px;font-weight:800}
 .numeric-pad .pad-wide{grid-column:1/-1;min-height:42px;font-size:14px}
+
+.product-barcode-camera{display:flex;flex-direction:column;gap:6px;margin:-2px 0 14px}.product-barcode-camera button{display:block;width:100%;min-height:48px;background:#075985;color:#fff;font-weight:800;border:2px solid #0284c7;box-shadow:0 2px 7px #07598525}.product-barcode-camera span{font-size:12px;color:#64748b;text-align:center}
