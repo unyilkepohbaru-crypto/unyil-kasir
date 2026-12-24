@@ -42,7 +42,7 @@ let printWindow=window.open('','_blank','width=420,height=700');
 let ps=await products();
 for(let c of cart){let p=ps.find(x=>x.id===c.id);if(!p||p.stock<c.qty){toast('Stok '+c.name+' tidak cukup');return}}
 for(let c of cart){let p=ps.find(x=>x.id===c.id);p.stock-=c.qty;await put('products',p)}
-let sale={date:new Date().toISOString(),items:cart.map(({id,name,price,cost,qty})=>({id,name,price,cost,qty})),total,paid,change:paymentMethod==='Tunai'?paid-total:0,paymentMethod};
+let sale={date:new Date().toISOString(),items:cart.map(({id,name,price,cost,qty})=>({id,name,price,cost,qty})),total,paid,change:paymentMethod==='Tunai'?paid-total:0,paymentMethod,storeName:getStoreName(),storeAddress:getStoreAddress()};
 await put('sales',sale);
 cart=[];$('paid').value='';$('paymentConfirmed').checked=false;toast('Transaksi berhasil disimpan. Menyiapkan struk...');
 await render();let lowNow=(await products()).filter(p=>Number(p.stock)<=2);if(lowNow.length)toast('Peringatan: '+lowNow.length+' barang stok tinggal 2 atau kurang');printReceipt(sale,printWindow)
