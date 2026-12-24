@@ -325,4 +325,5 @@ async function checkRealNetwork(){
 window.addEventListener('online',checkRealNetwork);
 window.addEventListener('offline',checkRealNetwork);
 updateTodayDate();setInterval(updateTodayDate,60000);setInterval(checkRealNetwork,30000);
-(async()=>{await openDB();await checkRealNetwork();await render();if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{})})().catch(e=>toast('Database gagal dibuka: '+e.message));
+window.addEventListener('pagehide',saveSaleDraft);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')saveSaleDraft()});
+(async()=>{await openDB();restoreSaleDraft();await checkRealNetwork();await render();if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{})})().catch(e=>toast('Database gagal dibuka: '+e.message));
