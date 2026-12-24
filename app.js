@@ -59,6 +59,27 @@ document.querySelectorAll('[data-payment]').forEach(b=>b.onclick=()=>{paymentMet
 $('paid').oninput=calcChange;$('paid').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('checkout').click()}};$('searchProduct').oninput=renderChoices;$('manageSearch').oninput=async()=>{let q=$('manageSearch').value.toLowerCase();$('productList').innerHTML=(await products()).filter(p=>p.name.toLowerCase().includes(q)||(p.barcode||'').includes(q)).map(p=>`<div class="line"><div><b>${esc(p.name)}</b><small>Kode: ${esc(p.barcode||'-')} • Stok: ${p.stock} • ${money(p.price)}</small></div><button data-del="${p.id}">Hapus</button></div>`).join('')};
 $('addBarcode').onclick=async()=>{let v=$('scanInput').value.trim();if(!v)return;let p=(await products()).find(x=>x.barcode===v);if(!p){toast('Barcode belum terdaftar. Input barang dahulu.');return}await addById(p.id);$('scanInput').value='';$('scanInput').focus()};$('scanInput').onkeydown=e=>{if(e.key==='Enter')$('addBarcode').click()};
 document.addEventListener('click',async e=>{let a=e.target.closest('[data-add]'),r=e.target.closest('[data-remove]'),q=e.target.closest('[data-qty]'),d=e.target.closest('[data-del]'),sp=e.target.closest('[data-stock-pick]');if(a)addById(a.dataset.add);if(q){let item=cart.find(p=>p.id===Number(q.dataset.qty)),delta=Number(q.dataset.delta);if(item&&delta>0&&item.qty<item.stock)item.qty++;else if(item&&delta<0&&item.qty>1)item.qty--;renderCart()}if(sp)selectStockProduct(sp.dataset.stockPick);if(e.target.id==='stockChange'){selectedStockId=null;$('stockSearch').value='';$('stockSelected').textContent='Pilih barang dari daftar.';renderStockChoices()}if(r){cart=cart.filter(p=>p.id!==Number(r.dataset.remove));renderCart()}if(d){if(confirm('Hapus barang ini?')){await del('products',Number(d.dataset.del));render()}}});
+let stockStream=null;
+$('stockCameraBtn').onclick=async()=>{
+ if(stockStream){stockStream.getTracks().forEach(t=>t.stop());stockStream=null;$('stockScanner').hidden=true;$('stockCameraBtn').textContent='KAMERA BARCODE';return}
+ if(!('BarcodeDetector'in window)){toast('Pemindai kamera belum didukung browser ini. Gunakan scanner USB/Bluetooth atau ketik barcode.');return}
+ try{
+  stockStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});
+  let v=$('stockScanner');v.srcObject=stockStream;v.hidden=false;await v.play();$('stockCameraBtn').textContent='TUTUP KAMERA';
+  let detector=new BarcodeDetector();
+  let scanStock=async()=>{
+   if(!stockStream)return;
+   try{let codes=await detector.detect(v);if(codes.length){
+    let code=codes[0].rawValue;$('stockSearch').value=code;
+    let ps=await products(),p=ps.find(x=>(x.barcode||'').toLowerCase()===code.toLowerCase());
+    if(p){await selectStockProduct(p.id);toast('Barcode terbaca: '+p.name)}
+    else{selectedStockId=null;$('stockSelected').textContent='Barcode '+code+' belum terdaftar. Tambahkan dahulu di menu Barang.';renderStockChoices();toast('Barcode belum terdaftar')}
+    $('stockCameraBtn').click();return;
+   }}catch{}
+   requestAnimationFrame(scanStock);
+  };scanStock();
+ }catch{stockStream=null;toast('Tidak dapat membuka kamera. Izinkan akses kamera.')}
+};
 $('stockSearch').oninput=()=>{selectedStockId=null;$('stockSelected').textContent='Pilih barang dari daftar.';renderStockChoices()};
 $('stockSearch').onkeydown=async e=>{if(e.key==='Enter'){e.preventDefault();let q=$('stockSearch').value.trim().toLowerCase(),ps=await products(),p=ps.find(x=>(x.barcode||'').toLowerCase()===q)||ps.find(x=>x.name.toLowerCase()===q);if(p)selectStockProduct(p.id);else toast('Barang tidak ditemukan')}}; 
 $('stockForm').onsubmit=async e=>{e.preventDefault();let id=selectedStockId,qty=+$('stockQty').value,p=(await products()).find(x=>x.id===id);if(!p){toast('Pilih barang dengan nama atau barcode dahulu');return}if(qty<1)return;p.stock+=qty;await put('products',p);await put('stock',{productId:id,name:p.name,qty,date:new Date().toISOString()});e.target.reset();selectedStockId=null;$('stockSelected').textContent='Belum ada barang dipilih.';toast('Stok '+p.name+' berhasil ditambahkan');render()};
