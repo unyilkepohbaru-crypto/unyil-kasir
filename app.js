@@ -31,6 +31,7 @@ box.innerHTML=low.length?'<b>⚠️ PERINGATAN STOK MENIPIS</b><div>'+low.map(p=
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 async function getBarcodeCameraConstraints(selectId){
  const choice=$(selectId)?.value||'environment';
+ if(choice==='usb-hid'||choice==='bluetooth-hid')throw new Error('Mode scanner pistol tidak memakai kamera. Pilih kolom barcode, lalu scan; scanner akan mengetik kode dan Enter.');
  if(choice==='usb'){
   if(!navigator.mediaDevices?.enumerateDevices)throw new Error('USB Camera tidak didukung perangkat ini');
   const devices=await navigator.mediaDevices.enumerateDevices();
@@ -47,7 +48,25 @@ async function refreshBarcodeCameraChoices(){
   try{const ds=await navigator.mediaDevices.enumerateDevices();const found=ds.some(d=>d.kind==='videoinput'&&/usb|uvc|external/i.test(d.label||''));usb.textContent=found?'USB Camera terdeteksi':'USB Camera (jika didukung HP)';}catch{}
  }
 }
-document.addEventListener('change',e=>{if(e.target.matches('.camera-choice'))refreshBarcodeCameraChoices()});
+function scannerTargetForChoice(selectId){
+ return selectId==='saleCameraChoice'?'scanInput':selectId==='productCameraChoice'?'pBarcode':'stockSearch';
+}
+document.addEventListener('change',e=>{
+ if(!e.target.matches('.camera-choice'))return;
+ const mode=e.target.value;
+ if(mode==='usb-hid'||mode==='bluetooth-hid'){
+  const target=$(scannerTargetForChoice(e.target.id));
+  if(target){target.focus();target.placeholder='Siap scan scanner '+(mode==='usb-hid'?'USB':'Bluetooth')+' — arahkan scanner ke barcode';}
+  toast('Mode scanner '+(mode==='usb-hid'?'USB':'Bluetooth')+' dipilih. Scanner pistol akan mengirim kode seperti keyboard, lalu tekan Enter otomatis.');
+ }else{
+  const target=$(scannerTargetForChoice(e.target.id));
+  if(target)target.placeholder=e.target.id==='saleCameraChoice'?'Scan / ketik barcode barang':e.target.id==='productCameraChoice'?'Scan atau isi kode':'Scan barcode atau ketik nama barang';
+  refreshBarcodeCameraChoices();
+ }
+});
+$('pBarcode').addEventListener('keydown',e=>{
+ if(e.key==='Enter'){e.preventDefault();$('pCost').focus();}
+});
 
 let productCameraStream=null,productScanBusy=false;
 async function toggleProductBarcodeCamera(){
