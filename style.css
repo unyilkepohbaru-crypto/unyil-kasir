@@ -3,3 +3,5 @@
 .printer-actions{display:flex;gap:9px;flex-wrap:wrap}.printer-actions button{flex:1;min-width:120px}.confirm-check input{width:auto;display:inline-block;margin:0}
 
 .printer-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 14px;background:#fff;border-bottom:1px solid #e2e8f0;flex-wrap:wrap}.printer-badge{font-size:12px;font-weight:800;padding:8px 11px;border-radius:20px}.printer-badge.offline{background:#fee2e2;color:#991b1b}.printer-badge.pending{background:#fef3c7;color:#92400e}.printer-quick{font-size:11px;padding:8px 10px;background:#075985;color:white;border-radius:9px}
+
+.store-name-top{display:block;width:min(240px,65vw);padding:2px 0;border:0;border-bottom:1px dashed rgba(255,255,255,.65);border-radius:0;background:transparent;color:inherit;font:inherit;font-size:13px;font-weight:700;letter-spacing:.04em;outline:none}.store-name-top:focus{border-bottom-style:solid;background:rgba(255,255,255,.10)}
