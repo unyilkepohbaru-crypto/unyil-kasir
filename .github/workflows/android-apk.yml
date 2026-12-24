@@ -1,6 +1,4 @@
 name: Build UNYIL KASIR Android APK
-# Official supplied mascot asset is stored as unyil-kasir-icon.jpg.
-
 on:
   workflow_dispatch:
   push:
@@ -9,7 +7,7 @@ on:
       - 'index.html'
       - 'style.css'
       - 'manifest.webmanifest'
-      - 'unyil-kasir-icon.jpg'
+      - 'unyil-kasir-icon.svg'
       - 'package.json'
       - 'capacitor.config.ts'
       - '.github/workflows/android-apk.yml'
@@ -41,7 +39,7 @@ jobs:
       - name: Prepare Android web assets
         run: |
           mkdir -p www
-          cp index.html style.css app.js manifest.webmanifest unyil-kasir-icon.jpg sw.js www/
+          cp index.html style.css app.js manifest.webmanifest unyil-kasir-icon.svg sw.js www/
 
       - name: Generate Android project
         run: npx cap add android
@@ -58,10 +56,10 @@ jobs:
             const dir = `android/app/src/main/res/mipmap-${density}`;
             await mkdir(dir, { recursive: true });
             const output = `${dir}/ic_launcher.png`;
-            await sharp('unyil-kasir-icon.jpg').resize(size, size).png().toFile(output);
+            await sharp('unyil-kasir-icon.svg').resize(size, size).png().toFile(output);
             await copyFile(output, `${dir}/ic_launcher_round.png`);
             const fgSize = foregroundSizes[density];
-            const foreground = await sharp('unyil-kasir-icon.jpg')
+            const foreground = await sharp('unyil-kasir-icon.svg')
               .resize(Math.round(fgSize * 0.72), Math.round(fgSize * 0.72), { fit: 'contain' })
               .png().toBuffer();
             await sharp({ create: { width: fgSize, height: fgSize, channels: 4, background: { r: 0, g: 0, b: 0, alpha: 0 } } })
