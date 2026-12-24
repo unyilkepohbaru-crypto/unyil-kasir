@@ -238,7 +238,7 @@ function updatePrinterBadge(){
  const el=$('printerBadge');if(!el)return;
  refreshPrinterDetection();
 }
-$('printerQuick').onclick=()=>{document.querySelectorAll('.tab,.page').forEach(x=>x.classList.remove('active'));document.querySelector('[data-page="pengaturan"]').classList.add('active');$('pengaturan').classList.add('active');render()};
+$('printerQuick').onclick=()=>{if(typeof window.unyilShowPage==='function')window.unyilShowPage('pengaturan')};
 function loadPrinterSettings(){
  $('printerConnection').value=localStorage.getItem('unyilKasirPrinterConnection')||'system';
  const savedPrinter=localStorage.getItem('unyilKasirDetectedPrinter');if(savedPrinter)setDetectedPrinter(savedPrinter,savedPrinter);
