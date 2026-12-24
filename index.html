@@ -39,4 +39,17 @@
 <footer>UNYIL KASIR • Data tersimpan di perangkat ini</footer>
 <div id="toast" role="status"></div>
 <script src="app.js"></script>
+<script>
+// Fallback navigation: keep menu tabs responsive even if another app feature fails.
+document.addEventListener('click',function(event){
+ const tab=event.target.closest && event.target.closest('.tab[data-page]');
+ if(!tab)return;
+ const pageId=tab.getAttribute('data-page');
+ const page=document.getElementById(pageId);
+ if(!page)return;
+ document.querySelectorAll('.tabs .tab').forEach(function(item){item.classList.toggle('active',item===tab)});
+ document.querySelectorAll('main .page').forEach(function(item){item.classList.toggle('active',item===page)});
+});
+</script>
+
 </body></html>
