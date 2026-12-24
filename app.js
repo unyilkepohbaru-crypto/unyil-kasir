@@ -4,6 +4,33 @@ const getStoreName=()=>localStorage.getItem('unyilKasirStoreName')||'UNYIL PRINT
 const getStoreAddress=()=>localStorage.getItem('unyilKasirStoreAddress')||'';
 const $=id=>document.getElementById(id),money=n=>'Rp'+Number(n||0).toLocaleString('id-ID'),today=()=>new Date().toISOString().slice(0,10);
 function toast(s){$('toast').textContent=s;$('toast').style.display='block';setTimeout(()=>$('toast').style.display='none',2400)}
+
+let kasirAudioContext=null;
+function prepareKasirAudio(){
+ try{
+  const AudioCtx=window.AudioContext||window.webkitAudioContext;
+  if(!AudioCtx)return null;
+  if(!kasirAudioContext)kasirAudioContext=new AudioCtx();
+  if(kasirAudioContext.state==='suspended')kasirAudioContext.resume();
+  return kasirAudioContext;
+ }catch(err){return null}
+}
+function kasirTone(frequency,start,duration,volume=.12){
+ const ctx=prepareKasirAudio();if(!ctx)return;
+ try{
+  const osc=ctx.createOscillator(),gain=ctx.createGain();
+  osc.type='sine';osc.frequency.setValueAtTime(frequency,ctx.currentTime+start);
+  gain.gain.setValueAtTime(.0001,ctx.currentTime+start);
+  gain.gain.exponentialRampToValueAtTime(volume,ctx.currentTime+start+.012);
+  gain.gain.exponentialRampToValueAtTime(.0001,ctx.currentTime+start+duration);
+  osc.connect(gain);gain.connect(ctx.destination);
+  osc.start(ctx.currentTime+start);osc.stop(ctx.currentTime+start+duration+.02);
+ }catch(err){}
+}
+function soundBarcode(){kasirTone(1850,0,.095,.10)}
+function soundPayment(){kasirTone(880,0,.13,.13);kasirTone(1175,.15,.18,.13)}
+function soundChange(){kasirTone(1046,0,.12,.13);kasirTone(1318,.14,.12,.13);kasirTone(1568,.28,.24,.13)}
+
 function openDB(){return new Promise((ok,no)=>{let r=indexedDB.open(DB,1);r.onupgradeneeded=()=>{let d=r.result;for(let n of ['products','sales','stock'])if(!d.objectStoreNames.contains(n))d.createObjectStore(n,{keyPath:'id',autoIncrement:true})};r.onsuccess=()=>{db=r.result;ok()};r.onerror=()=>no(r.error)})}
 function all(store){return new Promise((ok,no)=>{let r=db.transaction(store).objectStore(store).getAll();r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)})}
 function put(store,obj){return new Promise((ok,no)=>{let t=db.transaction(store,'readwrite'),r=t.objectStore(store).put(obj);r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)})}
@@ -129,7 +156,7 @@ key.disabled=false;
 });
 document.querySelectorAll('[data-payment]').forEach(b=>b.onclick=()=>{paymentMethod=b.dataset.payment;document.querySelectorAll('[data-payment]').forEach(x=>x.classList.toggle('selected',x===b));$('paymentConfirmWrap').hidden=paymentMethod==='Tunai';$('paymentConfirmed').checked=false;$('paid').placeholder=paymentMethod==='Tunai'?'Uang diterima (Rp)':'Nominal pembayaran';calcChange()});
 $('paid').oninput=calcChange;$('paid').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('checkout').click()}};$('searchProduct').oninput=renderChoices;$('manageSearch').oninput=async()=>{let q=$('manageSearch').value.toLowerCase();$('productList').innerHTML=(await products()).filter(p=>p.name.toLowerCase().includes(q)||(p.barcode||'').includes(q)).map(p=>`<div class="line"><div><b>${esc(p.name)}</b><small>Kode: ${esc(p.barcode||'-')} • Stok: ${p.stock} • Harga jual: ${money(p.price)}</small></div><div class="product-actions"><button type="button" class="edit-product" data-edit="${p.id}">EDIT</button><button type="button" data-del="${p.id}">Hapus</button></div></div>`).join('')||'<p class="empty">Barang tidak ditemukan.</p>'};
-$('addBarcode').onclick=async()=>{let v=$('scanInput').value.trim();if(!v)return;let p=(await products()).find(x=>x.barcode===v);if(!p){toast('Barcode belum terdaftar. Input barang dahulu.');return}await addById(p.id);$('scanInput').value='';$('scanInput').focus()};$('scanInput').onkeydown=e=>{if(e.key==='Enter')$('addBarcode').click()};
+$('addBarcode').onclick=async()=>{let v=$('scanInput').value.trim();if(!v)return;let p=(await products()).find(x=>x.barcode===v);if(!p){toast('Barcode belum terdaftar. Input barang dahulu.');return}prepareKasirAudio();if(p.stock<=0){toast('Stok habis');return}let existing=cart.find(x=>x.id===p.id);if(existing&&existing.qty>=p.stock){toast('Stok tidak cukup');return}await addById(p.id);soundBarcode();$('scanInput').value='';$('scanInput').focus()};$('scanInput').onkeydown=e=>{if(e.key==='Enter')$('addBarcode').click()};
 document.addEventListener('click',async e=>{let a=e.target.closest('[data-add]'),r=e.target.closest('[data-remove]'),q=e.target.closest('[data-qty]'),d=e.target.closest('[data-del]'),sp=e.target.closest('[data-stock-pick]');if(a)addById(a.dataset.add);if(q){let item=cart.find(p=>p.id===Number(q.dataset.qty)),delta=Number(q.dataset.delta);if(item&&delta>0&&item.qty<item.stock)item.qty++;else if(item&&delta<0&&item.qty>1)item.qty--;renderCart()}if(sp)selectStockProduct(sp.dataset.stockPick);if(e.target.id==='stockChange'){selectedStockId=null;$('stockSearch').value='';$('stockSelected').textContent='Pilih barang dari daftar.';renderStockChoices()}if(r){cart=cart.filter(p=>p.id!==Number(r.dataset.remove));renderCart()}let ed=e.target.closest('[data-edit]');if(ed){await editProduct(ed.dataset.edit)}if(d){if(confirm('Hapus barang ini?')){await del('products',Number(d.dataset.del));render()}}});
 let stockStream=null,stockScanBusy=false;
 async function toggleStockBarcodeCamera(){
@@ -179,6 +206,7 @@ if(w){w.document.open();w.document.write(html);w.document.close()}
 else{toast('Popup cetak diblokir. Izinkan popup untuk mencetak struk.')}
 }
 $('checkout').onclick=async()=>{
+prepareKasirAudio();
 if(!cart.length){toast('Keranjang masih kosong');return}
 let total=cart.reduce((s,p)=>s+p.qty*p.price,0),paid=paymentMethod==='Tunai'?+$('paid').value:total;
 if(paymentMethod==='Tunai'&&paid<total){toast('Uang diterima kurang');return}
@@ -189,6 +217,8 @@ for(let c of cart){let p=ps.find(x=>x.id===c.id);if(!p||p.stock<c.qty){toast('St
 for(let c of cart){let p=ps.find(x=>x.id===c.id);p.stock-=c.qty;await put('products',p)}
 let sale={date:new Date().toISOString(),items:cart.map(({id,name,price,cost,qty})=>({id,name,price,cost,qty})),total,paid,change:paymentMethod==='Tunai'?paid-total:0,paymentMethod,storeName:getStoreName(),storeAddress:getStoreAddress()};
 await put('sales',sale);
+soundPayment();
+if(sale.change>0)soundChange();
 cart=[];$('paid').value='';$('paymentConfirmed').checked=false;$('searchProduct').value='';$('productChoices').innerHTML='';$('scanInput').value='';toast('Transaksi berhasil disimpan. Keranjang dan daftar barang dikosongkan. Menyiapkan struk...');
 await render();let lowNow=(await products()).filter(p=>Number(p.stock)<=2);if(lowNow.length)toast('Peringatan: '+lowNow.length+' barang stok tinggal 2 atau kurang');printReceipt(sale,printWindow)
 };
