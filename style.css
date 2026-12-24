@@ -32,7 +32,7 @@
 
 
 /* Responsive layout: landscape phones/tablets and wide desktop */
-@media screen and (min-aspect-ratio: 1/1) and (min-width: 480px) {
+@media screen and (orientation: landscape) and (min-width: 400px) {
   main { max-width: none; width: 100%; padding: 12px 18px 24px; }
   .page { max-width: none; width: 100%; padding: 14px 18px; }
   #kasir { display: grid; grid-template-columns: minmax(0, 1fr) minmax(220px, .9fr); gap: 10px; align-items: start; }
@@ -54,7 +54,7 @@
   #laporan .stats { margin: 12px 0; }
   #pengaturan { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 14px; align-items: start; }
 }
-@media screen and (max-aspect-ratio: 1/1) {
+@media screen and (orientation: portrait) {
   #kasir { display: block; }
   .sale-left, .sale-right { display: block; }
 }
