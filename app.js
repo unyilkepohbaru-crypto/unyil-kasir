@@ -78,7 +78,7 @@ for(let c of cart){let p=ps.find(x=>x.id===c.id);if(!p||p.stock<c.qty){toast('St
 for(let c of cart){let p=ps.find(x=>x.id===c.id);p.stock-=c.qty;await put('products',p)}
 let sale={date:new Date().toISOString(),items:cart.map(({id,name,price,cost,qty})=>({id,name,price,cost,qty})),total,paid,change:paymentMethod==='Tunai'?paid-total:0,paymentMethod,storeName:getStoreName(),storeAddress:getStoreAddress()};
 await put('sales',sale);
-cart=[];$('paid').value='';$('paymentConfirmed').checked=false;toast('Transaksi berhasil disimpan. Menyiapkan struk...');
+cart=[];$('paid').value='';$('paymentConfirmed').checked=false;$('searchProduct').value='';$('productChoices').innerHTML='';$('scanInput').value='';toast('Transaksi berhasil disimpan. Keranjang dan daftar barang dikosongkan. Menyiapkan struk...');
 await render();let lowNow=(await products()).filter(p=>Number(p.stock)<=2);if(lowNow.length)toast('Peringatan: '+lowNow.length+' barang stok tinggal 2 atau kurang');printReceipt(sale,printWindow)
 };
 async function renderReports(){let ss=(await all('sales')).sort((a,b)=>b.date.localeCompare(a.date)),ts=ss.filter(s=>s.date.slice(0,10)===today());$('todaySales').textContent=money(ts.reduce((a,s)=>a+s.total,0));$('todayCount').textContent=ts.length;$('salesHistory').innerHTML=ss.slice(0,40).map(s=>`<div class="line"><div><b>${new Date(s.date).toLocaleString('id-ID')}</b><small>${s.items.map(i=>esc(i.name)+' ×'+i.qty).join(', ')}</small></div><b>${money(s.total)}</b></div>`).join('')||'<p class="empty">Belum ada transaksi.</p>'}
