@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#075985"><meta name="description" content="Aplikasi kasir dan stok UNYIL KASIR">
+<link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="style.css">
+<title>UNYIL KASIR</title>
+</head>
+<body>
+<header class="top"><div><small>UNYIL PRINTING</small><h1>UNYIL KASIR</h1></div><span id="net" class="pill">OFFLINE SIAP</span></header>
+<nav class="tabs">
+<button class="tab active" data-page="kasir">Kasir</button><button class="tab" data-page="barang">Barang</button><button class="tab" data-page="stok">Stok</button><button class="tab" data-page="laporan">Laporan</button>
+</nav>
+<main>
+<section id="kasir" class="page active">
+<div class="panel"><h2>Transaksi penjualan</h2><div class="scanrow"><input id="scanInput" placeholder="Scan / ketik barcode barang" autocomplete="off"><button id="addBarcode">Tambah</button><button id="cameraBtn" class="secondary">Kamera</button></div><video id="scanner" playsinline hidden></video>
+<div class="scanrow"><input id="searchProduct" placeholder="Cari nama barang..."></div><div id="productChoices" class="choices"></div></div>
+<div class="panel"><h2>Keranjang</h2><div id="cartList" class="empty">Belum ada barang</div><div class="total"><span>Total belanja</span><strong id="cartTotal">Rp0</strong></div>
+<div class="scanrow"><input id="paid" type="number" min="0" placeholder="Uang diterima"><button id="checkout">BAYAR</button></div><p id="change" class="hint">Kembalian: Rp0</p></div>
+</section>
+<section id="barang" class="page"><div class="panel"><h2>Input barang baru</h2><form id="productForm">
+<label>Nama barang<input id="pName" required placeholder="Contoh: Kertas A4"></label>
+<label>Kode barcode<input id="pBarcode" placeholder="Scan atau isi kode"></label><label>Harga beli (Rp)<input id="pCost" type="number" min="0" required></label><label>Harga jual (Rp)<input id="pPrice" type="number" min="0" required></label><label>Stok awal<input id="pStock" type="number" min="0" value="0" required></label>
+<button class="full">SIMPAN BARANG</button></form></div><div class="panel"><h2>Daftar barang</h2><input id="manageSearch" placeholder="Cari barang..."><div id="productList"></div></div></section>
+<section id="stok" class="page"><div class="panel"><h2>Tambah stok masuk</h2><form id="stockForm"><label>Pilih barang<select id="stockProduct" required></select></label><label>Jumlah masuk<input id="stockQty" type="number" min="1" required></label><button class="full">TAMBAH STOK</button></form></div><div class="panel"><h2>Riwayat stok</h2><div id="stockHistory"></div></div></section>
+<section id="laporan" class="page"><div class="stats"><div class="panel"><small>Omzet hari ini</small><strong id="todaySales">Rp0</strong></div><div class="panel"><small>Transaksi</small><strong id="todayCount">0</strong></div><div class="panel"><small>Jumlah barang</small><strong id="itemCount">0</strong></div></div><div class="panel"><h2>Riwayat transaksi</h2><button id="exportCsv" class="secondary">Unduh laporan CSV</button><div id="salesHistory"></div></div></section>
+</main>
+<footer>UNYIL KASIR • Data tersimpan di perangkat ini</footer>
+<div id="toast" role="status"></div>
+<script src="app.js"></script>
+</body></html>
