@@ -6,7 +6,13 @@ function all(store){return new Promise((ok,no)=>{let r=db.transaction(store).obj
 function put(store,obj){return new Promise((ok,no)=>{let t=db.transaction(store,'readwrite'),r=t.objectStore(store).put(obj);r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)})}
 function del(store,id){return new Promise(ok=>{let t=db.transaction(store,'readwrite');t.objectStore(store).delete(id);t.oncomplete=ok})}
 async function products(){return (await all('products')).sort((a,b)=>a.name.localeCompare(b.name))}
-async function render(){let ps=await products();$('productList').innerHTML=ps.map(p=>`<div class="line"><div><b>${esc(p.name)}</b><small>Kode: ${esc(p.barcode||'-')} • Stok: ${p.stock} • ${money(p.price)}</small></div><button data-del="${p.id}">Hapus</button></div>`).join('')||'<p class="empty">Belum ada barang.</p>';$('stockProduct').innerHTML=ps.map(p=>`<option value="${p.id}">${esc(p.name)} (stok ${p.stock})</option>`).join('');$('itemCount').textContent=ps.length;renderChoices();renderCart();await renderReports();await renderStock()}
+async function render(){let ps=await products();renderLowStock(ps);$('productList').innerHTML=ps.map(p=>`<div class="line"><div><b>${esc(p.name)}</b><small>Kode: ${esc(p.barcode||'-')} • Stok: ${p.stock} • ${money(p.price)}</small></div><button data-del="${p.id}">Hapus</button></div>`).join('')||'<p class="empty">Belum ada barang.</p>';$('stockProduct').innerHTML=ps.map(p=>`<option value="${p.id}">${esc(p.name)} (stok ${p.stock})</option>`).join('');$('itemCount').textContent=ps.length;renderChoices();renderCart();await renderReports();await renderStock()}
+function renderLowStock(ps){
+let low=ps.filter(p=>Number(p.stock)<=2),box=$('lowStockAlert');
+if(!box)return;
+box.hidden=low.length===0;
+box.innerHTML=low.length?'<b>⚠️ PERINGATAN STOK MENIPIS</b><div>'+low.map(p=>'<div class="low-stock-item"><span>'+esc(p.name)+'</span><strong>Sisa '+Number(p.stock)+'</strong></div>').join('')+'</div>':'';
+}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 $('productForm').onsubmit=async e=>{e.preventDefault();let p={name:$('pName').value.trim(),barcode:$('pBarcode').value.trim(),cost:+$('pCost').value,price:+$('pPrice').value,stock:+$('pStock').value};if(!p.name||p.price<0)return;let ps=await products();if(p.barcode&&ps.some(x=>x.barcode===p.barcode)){toast('Barcode sudah digunakan');return}await put('products',p);e.target.reset();$('pStock').value=0;toast('Barang berhasil disimpan');render()};
 async function renderChoices(){let q=$('searchProduct').value.toLowerCase();let ps=(await products()).filter(p=>p.name.toLowerCase().includes(q)||(p.barcode||'').includes(q));$('productChoices').innerHTML=ps.slice(0,30).map(p=>`<div class="choice"><div><b>${esc(p.name)}</b><small> • Stok ${p.stock} • ${money(p.price)}</small></div><button data-add="${p.id}" ${p.stock<1?'disabled':''}>Tambah</button></div>`).join('')}
@@ -34,7 +40,7 @@ for(let c of cart){let p=ps.find(x=>x.id===c.id);p.stock-=c.qty;await put('produ
 let sale={date:new Date().toISOString(),items:cart.map(({id,name,price,cost,qty})=>({id,name,price,cost,qty})),total,paid,change:paid-total};
 await put('sales',sale);
 cart=[];$('paid').value='';toast('Transaksi berhasil disimpan. Menyiapkan struk...');
-render();printReceipt(sale,printWindow)
+await render();let lowNow=(await products()).filter(p=>Number(p.stock)<=2);if(lowNow.length)toast('Peringatan: '+lowNow.length+' barang stok tinggal 2 atau kurang');printReceipt(sale,printWindow)
 };
 async function renderReports(){let ss=(await all('sales')).sort((a,b)=>b.date.localeCompare(a.date)),ts=ss.filter(s=>s.date.slice(0,10)===today());$('todaySales').textContent=money(ts.reduce((a,s)=>a+s.total,0));$('todayCount').textContent=ts.length;$('salesHistory').innerHTML=ss.slice(0,40).map(s=>`<div class="line"><div><b>${new Date(s.date).toLocaleString('id-ID')}</b><small>${s.items.map(i=>esc(i.name)+' ×'+i.qty).join(', ')}</small></div><b>${money(s.total)}</b></div>`).join('')||'<p class="empty">Belum ada transaksi.</p>'}
 async function renderStock(){let ss=(await all('stock')).sort((a,b)=>b.date.localeCompare(a.date));$('stockHistory').innerHTML=ss.slice(0,30).map(s=>`<div class="line"><div>${esc(s.name)}<small>${new Date(s.date).toLocaleString('id-ID')}</small></div><b>+${s.qty}</b></div>`).join('')||'<p class="empty">Belum ada riwayat stok.</p>'}
