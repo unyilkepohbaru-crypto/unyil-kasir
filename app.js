@@ -29,7 +29,7 @@ box.innerHTML=low.length?'<b>⚠️ PERINGATAN STOK MENIPIS</b><div>'+low.map(p=
 }
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 let productCameraStream=null,productScanBusy=false;
-async async function toggleProductBarcodeCamera(){
+async function toggleProductBarcodeCamera(){
  const btn=$('productCameraBtn'),video=$('productScanner');
  if(productCameraStream){
   productCameraStream.getTracks().forEach(t=>t.stop());productCameraStream=null;video.pause();video.srcObject=null;video.hidden=true;btn.textContent='📷 SCAN BARCODE DENGAN KAMERA';return;
@@ -92,7 +92,7 @@ $('paid').oninput=calcChange;$('paid').onkeydown=e=>{if(e.key==='Enter'){e.preve
 $('addBarcode').onclick=async()=>{let v=$('scanInput').value.trim();if(!v)return;let p=(await products()).find(x=>x.barcode===v);if(!p){toast('Barcode belum terdaftar. Input barang dahulu.');return}await addById(p.id);$('scanInput').value='';$('scanInput').focus()};$('scanInput').onkeydown=e=>{if(e.key==='Enter')$('addBarcode').click()};
 document.addEventListener('click',async e=>{let a=e.target.closest('[data-add]'),r=e.target.closest('[data-remove]'),q=e.target.closest('[data-qty]'),d=e.target.closest('[data-del]'),sp=e.target.closest('[data-stock-pick]');if(a)addById(a.dataset.add);if(q){let item=cart.find(p=>p.id===Number(q.dataset.qty)),delta=Number(q.dataset.delta);if(item&&delta>0&&item.qty<item.stock)item.qty++;else if(item&&delta<0&&item.qty>1)item.qty--;renderCart()}if(sp)selectStockProduct(sp.dataset.stockPick);if(e.target.id==='stockChange'){selectedStockId=null;$('stockSearch').value='';$('stockSelected').textContent='Pilih barang dari daftar.';renderStockChoices()}if(r){cart=cart.filter(p=>p.id!==Number(r.dataset.remove));renderCart()}let ed=e.target.closest('[data-edit]');if(ed){await editProduct(ed.dataset.edit)}if(d){if(confirm('Hapus barang ini?')){await del('products',Number(d.dataset.del));render()}}});
 let stockStream=null,stockScanBusy=false;
-async async function toggleStockBarcodeCamera(){
+async function toggleStockBarcodeCamera(){
  const btn=$('stockCameraBtn'),video=$('stockScanner');
  if(stockStream){
   stockStream.getTracks().forEach(t=>t.stop());stockStream=null;video.pause();video.srcObject=null;video.hidden=true;btn.textContent='📷 SCAN BARCODE STOK';return;
