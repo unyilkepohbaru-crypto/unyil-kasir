@@ -38,6 +38,7 @@ async function toggleProductBarcodeCamera(){
  try{
   productCameraStream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'}}});
   video.srcObject=productCameraStream;video.hidden=false;await video.play();btn.textContent='TUTUP KAMERA';
+  if(!('BarcodeDetector'in window)){toast('Kamera sudah terbuka. Untuk membaca barcode, perbarui Chrome ke versi terbaru.');return}
   const detector=new BarcodeDetector();
   const scanProduct=async()=>{
    if(!productCameraStream||productScanBusy)return;
@@ -100,6 +101,7 @@ async function toggleStockBarcodeCamera(){
  try{
   stockStream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'}}});
   video.srcObject=stockStream;video.hidden=false;await video.play();btn.textContent='TUTUP KAMERA';
+  if(!('BarcodeDetector'in window)){toast('Kamera sudah terbuka. Untuk membaca barcode, perbarui Chrome ke versi terbaru.');return}
   const detector=new BarcodeDetector();
   const scanStock=async()=>{
    if(!stockStream||stockScanBusy)return;
