@@ -32,7 +32,24 @@ $('productForm').onsubmit=async e=>{e.preventDefault();let p={name:$('pName').va
 async function renderChoices(){let q=$('searchProduct').value.toLowerCase();let ps=(await products()).filter(p=>p.name.toLowerCase().includes(q)||(p.barcode||'').includes(q));$('productChoices').innerHTML=ps.slice(0,30).map(p=>`<div class="choice"><div><b>${esc(p.name)}</b><small> • Stok ${p.stock} • ${money(p.price)}</small></div><button data-add="${p.id}" ${p.stock<1?'disabled':''}>Tambah</button></div>`).join('')}
 async function addById(id){let p=(await products()).find(x=>x.id===Number(id));if(!p)return;if(p.stock<=0){toast('Stok habis');return}let c=cart.find(x=>x.id===p.id);if(c){if(c.qty>=p.stock){toast('Stok tidak cukup');return}c.qty++}else cart.push({...p,qty:1});renderCart()}
 function renderCart(){$('cartList').innerHTML=cart.length?cart.map(p=>`<div class="line"><div><b>${esc(p.name)}</b><small>${p.qty} × ${money(p.price)}</small></div><div><b>${money(p.qty*p.price)}</b> <button data-remove="${p.id}">×</button></div></div>`).join(''):'<div class="empty">Belum ada barang</div>';$('cartTotal').textContent=money(cart.reduce((s,p)=>s+p.qty*p.price,0));calcChange()}
-function calcChange(){let t=cart.reduce((s,p)=>s+p.qty*p.price,0);if(paymentMethod!=='Tunai')$('paid').value=t||'';$('paid').disabled=paymentMethod!=='Tunai';$('change').textContent='Kembalian: '+money(paymentMethod==='Tunai'?Math.max(0,+$('paid').value-t):0)}
+function calcChange(){
+let t=cart.reduce((s,p)=>s+p.qty*p.price,0);
+if(paymentMethod!=='Tunai')$('paid').value=t||'';
+$('paid').disabled=paymentMethod!=='Tunai';
+let paid=paymentMethod==='Tunai'?+$('paid').value:t,change=paymentMethod==='Tunai'?Math.max(0,paid-t):0;
+$('change').textContent='Kembalian: '+money(change);
+if($('calcTotal'))$('calcTotal').textContent=money(t);
+if($('calcPaid'))$('calcPaid').textContent=money(paid);
+if($('calcChange'))$('calcChange').textContent=money(change);
+}
+document.addEventListener('click',e=>{
+const key=e.target.closest('[data-cash]');if(!key)return;
+const action=key.dataset.cash,total=cart.reduce((s,p)=>s+p.qty*p.price,0);
+if(action==='clear')$('paid').value='';
+else if(action==='exact')$('paid').value=total;
+else $('paid').value=Number(action);
+calcChange();
+});
 document.querySelectorAll('[data-payment]').forEach(b=>b.onclick=()=>{paymentMethod=b.dataset.payment;document.querySelectorAll('[data-payment]').forEach(x=>x.classList.toggle('selected',x===b));$('paymentConfirmWrap').hidden=paymentMethod==='Tunai';$('paymentConfirmed').checked=false;$('paid').placeholder=paymentMethod==='Tunai'?'Uang diterima (Rp)':'Nominal pembayaran';calcChange()});
 $('paid').oninput=calcChange;$('paid').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('checkout').click()}};$('searchProduct').oninput=renderChoices;$('manageSearch').oninput=async()=>{let q=$('manageSearch').value.toLowerCase();$('productList').innerHTML=(await products()).filter(p=>p.name.toLowerCase().includes(q)||(p.barcode||'').includes(q)).map(p=>`<div class="line"><div><b>${esc(p.name)}</b><small>Kode: ${esc(p.barcode||'-')} • Stok: ${p.stock} • ${money(p.price)}</small></div><button data-del="${p.id}">Hapus</button></div>`).join('')};
 $('addBarcode').onclick=async()=>{let v=$('scanInput').value.trim();if(!v)return;let p=(await products()).find(x=>x.barcode===v);if(!p){toast('Barcode belum terdaftar. Input barang dahulu.');return}await addById(p.id);$('scanInput').value='';$('scanInput').focus()};$('scanInput').onkeydown=e=>{if(e.key==='Enter')$('addBarcode').click()};
