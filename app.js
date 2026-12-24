@@ -28,25 +28,38 @@ box.hidden=low.length===0;
 box.innerHTML=low.length?'<b>⚠️ PERINGATAN STOK MENIPIS</b><div>'+low.map(p=>'<div class="low-stock-item"><span>'+esc(p.name)+'</span><strong>Sisa '+Number(p.stock)+'</strong></div>').join('')+'</div>':'';
 }
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-let productCameraStream=null;
-$('productCameraBtn').onclick=async()=>{
- if(productCameraStream){productCameraStream.getTracks().forEach(t=>t.stop());productCameraStream=null;$('productScanner').hidden=true;$('productCameraBtn').textContent='KAMERA BARCODE';return}
- if(!('BarcodeDetector'in window)){toast('Pemindai kamera belum didukung browser ini. Gunakan scanner USB/Bluetooth atau isi barcode manual.');return}
+let productCameraStream=null,productScanBusy=false;
+async function toggleProductBarcodeCamera(){
+ const btn=$('productCameraBtn'),video=$('productScanner');
+ if(productCameraStream){
+  productCameraStream.getTracks().forEach(t=>t.stop());productCameraStream=null;video.pause();video.srcObject=null;video.hidden=true;btn.textContent='📷 SCAN BARCODE DENGAN KAMERA';return;
+ }
+ if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){toast('Kamera tidak tersedia. Buka halaman melalui HTTPS dan izinkan akses kamera.');return}
+ if(!('BarcodeDetector'in window)){toast('Browser HP belum mendukung pembaca barcode kamera. Coba Chrome terbaru atau gunakan scanner barcode.');return}
  try{
-  productCameraStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}}});
-  let video=$('productScanner');video.srcObject=productCameraStream;video.hidden=false;await video.play();$('productCameraBtn').textContent='TUTUP KAMERA';
-  let detector=new BarcodeDetector();
-  let scanProduct=async()=>{
-   if(!productCameraStream)return;
-   try{let codes=await detector.detect(video);if(codes.length){
-    $('pBarcode').value=codes[0].rawValue;
-    productCameraStream.getTracks().forEach(t=>t.stop());productCameraStream=null;video.hidden=true;video.srcObject=null;$('productCameraBtn').textContent='KAMERA BARCODE';
-    $('pBarcode').focus();toast('Barcode terbaca: '+$('pBarcode').value);return;
-   }}catch{}
-   requestAnimationFrame(scanProduct);
-  };scanProduct();
- }catch{productCameraStream=null;toast('Tidak dapat membuka kamera. Izinkan akses kamera pada browser.')}
-};
+  productCameraStream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'}}});
+  video.srcObject=productCameraStream;video.hidden=false;await video.play();btn.textContent='TUTUP KAMERA';
+  const detector=new BarcodeDetector();
+  const scanProduct=async()=>{
+   if(!productCameraStream||productScanBusy)return;
+   try{
+    const codes=await detector.detect(video);
+    if(codes.length){
+     productScanBusy=true;$('pBarcode').value=codes[0].rawValue;
+     productCameraStream.getTracks().forEach(t=>t.stop());productCameraStream=null;video.pause();video.srcObject=null;video.hidden=true;btn.textContent='📷 SCAN BARCODE DENGAN KAMERA';
+     $('pBarcode').focus();toast('Barcode terbaca: '+$('pBarcode').value);productScanBusy=false;return;
+    }
+   }catch(err){}
+   if(productCameraStream)requestAnimationFrame(scanProduct);
+  };
+  requestAnimationFrame(scanProduct);
+ }catch(err){if(productCameraStream)productCameraStream.getTracks().forEach(t=>t.stop());productCameraStream=null;video.hidden=true;btn.textContent='📷 SCAN BARCODE DENGAN KAMERA';toast('Kamera gagal dibuka. Periksa izin kamera HP.')}
+}
+document.addEventListener('click',e=>{
+ const btn=e.target.closest&&e.target.closest('#productCameraBtn');
+ if(!btn)return;
+ e.preventDefault();e.stopPropagation();toggleProductBarcodeCamera();
+},true);
 $('productForm').onsubmit=async e=>{e.preventDefault();let p={name:$('pName').value.trim(),barcode:$('pBarcode').value.trim(),cost:+$('pCost').value,price:+$('pPrice').value,stock:+$('pStock').value};if(!p.name||p.price<0)return;let ps=await products();if(p.barcode&&ps.some(x=>x.barcode===p.barcode)){toast('Barcode sudah digunakan');return}await put('products',p);e.target.reset();$('pStock').value=0;toast('Barang berhasil disimpan');render()};
 async function renderChoices(){let q=$('searchProduct').value.trim().toLowerCase();if(!q){$('productChoices').innerHTML='';return}let ps=(await products()).filter(p=>p.name.toLowerCase().includes(q)||(p.barcode||'').toLowerCase().includes(q));$('productChoices').innerHTML=ps.slice(0,30).map(p=>`<div class="choice"><div><b>${esc(p.name)}</b><small> • ${money(p.price)}</small></div><button data-add="${p.id}" ${p.stock<1?'disabled':''}>Tambah</button></div>`).join('')||'<p class="empty">Barang tidak ditemukan.</p>'}
 async function addById(id){let p=(await products()).find(x=>x.id===Number(id));if(!p)return;if(p.stock<=0){toast('Stok habis');return}let c=cart.find(x=>x.id===p.id);if(c){if(c.qty>=p.stock){toast('Stok tidak cukup');return}c.qty++}else cart.push({...p,qty:1});renderCart()}
