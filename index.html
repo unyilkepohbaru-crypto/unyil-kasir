@@ -10,7 +10,7 @@
 <header class="top"><div><input id="storeNameTop" class="store-name-top" maxlength="60" aria-label="Nama toko" value="UNYIL PRINTING" title="Tekan untuk mengganti nama toko"><h1>UNYIL KASIR</h1><small id="todayDate" class="today-date"></small></div><span id="net" class="pill">OFFLINE SIAP</span></header>
 <div class="printer-bar"><span id="printerBadge" class="printer-badge offline">● PRINTER BELUM TERHUBUNG</span><button type="button" id="printerQuick" class="printer-quick">PENGATURAN PRINTER</button></div>
 <nav class="tabs">
-<button class="tab active" data-page="kasir">Kasir</button><button class="tab" data-page="barang">Barang</button><button class="tab" data-page="stok">Stok</button><button class="tab" data-page="laporan">Laporan</button><button class="tab" data-page="pengaturan">Pengaturan</button>
+<button type="button" class="tab active" data-page="kasir" onclick="window.unyilShowPage('kasir')">Kasir</button><button type="button" class="tab" data-page="barang" onclick="window.unyilShowPage('barang')">Barang</button><button type="button" class="tab" data-page="stok" onclick="window.unyilShowPage('stok')">Stok</button><button type="button" class="tab" data-page="laporan" onclick="window.unyilShowPage('laporan')">Laporan</button><button type="button" class="tab" data-page="pengaturan" onclick="window.unyilShowPage('pengaturan')">Pengaturan</button>
 </nav>
 <main>
 
@@ -58,21 +58,18 @@
 <div id="toast" role="status"></div>
 <script src="app.js"></script>
 <script>
-// Reliable navigation for web and Android WebView.
-document.addEventListener('click',function(event){
- const tab=event.target.closest && event.target.closest('.tabs .tab[data-page]');
- if(!tab)return;
- const page=document.getElementById(tab.dataset.page);
- if(!page)return;
- event.preventDefault();
- event.stopPropagation();
- event.stopImmediatePropagation();
- document.querySelectorAll('.tabs .tab').forEach(function(item){item.classList.toggle('active',item===tab)});
- document.querySelectorAll('main .page').forEach(function(item){item.classList.toggle('active',item===page)});
- try {
-  if(typeof render==='function') Promise.resolve(render()).catch(function(err){console.error(err)});
- } catch(err) { console.error(err); }
-},true);
+window.unyilShowPage = function(name) {
+ const page = document.getElementById(name);
+ if (!page) return;
+ document.querySelectorAll('.tabs .tab').forEach(function(tab) {
+  tab.classList.toggle('active', tab.getAttribute('data-page') === name);
+ });
+ document.querySelectorAll('main .page').forEach(function(item) {
+  item.classList.toggle('active', item.id === name);
+  item.style.display = item.id === name ? (name === 'kasir' && window.matchMedia('(orientation: landscape) and (min-width: 400px)').matches ? 'grid' : 'block') : 'none';
+ });
+ try { if (typeof render === 'function') render().catch(function(err){ console.error(err); }); } catch(err) { console.error(err); }
+};
 </script>
 
 </body></html>
