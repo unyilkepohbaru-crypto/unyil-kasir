@@ -1,4 +1,5 @@
 name: Build UNYIL KASIR Android APK
+# Official supplied mascot asset is stored as unyil-kasir-icon.jpg.
 
 on:
   workflow_dispatch:
