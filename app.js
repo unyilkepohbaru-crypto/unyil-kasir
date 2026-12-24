@@ -270,6 +270,24 @@ $('testPrint').onclick=()=>{
 };
 
 $('storeForm').onsubmit=e=>{e.preventDefault();localStorage.setItem('unyilKasirStoreName',$('storeName').value.trim()||'UNYIL PRINTING');$('storeNameTop').value=getStoreName();localStorage.setItem('unyilKasirStoreAddress',$('storeAddress').value.trim());toast('Identitas toko untuk struk berhasil disimpan')};
-window.addEventListener('online',()=>{$('net').textContent='ONLINE'});window.addEventListener('offline',()=>{$('net').textContent='OFFLINE SIAP'});
-updateTodayDate();setInterval(updateTodayDate,60000);
-(async()=>{await openDB();$('net').textContent=navigator.onLine?'ONLINE':'OFFLINE SIAP';await render();if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{})})().catch(e=>toast('Database gagal dibuka: '+e.message));
+let networkCheckRunning=false;
+async function checkRealNetwork(){
+ if(networkCheckRunning)return;
+ networkCheckRunning=true;
+ const badge=$('net');
+ try{
+  const controller=new AbortController();
+  const timeout=setTimeout(()=>controller.abort(),6000);
+  try{
+   const response=await fetch('./index.html?networkcheck='+Date.now(),{method:'GET',cache:'no-store',signal:controller.signal});
+   if(!response.ok)throw new Error('Koneksi server gagal');
+   badge.textContent='ONLINE';
+  }finally{clearTimeout(timeout)}
+ }catch(error){
+  badge.textContent='OFFLINE SIAP';
+ }finally{networkCheckRunning=false}
+}
+window.addEventListener('online',checkRealNetwork);
+window.addEventListener('offline',checkRealNetwork);
+updateTodayDate();setInterval(updateTodayDate,60000);setInterval(checkRealNetwork,30000);
+(async()=>{await openDB();await checkRealNetwork();await render();if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{})})().catch(e=>toast('Database gagal dibuka: '+e.message));
