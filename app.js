@@ -13,14 +13,13 @@ async function renderChoices(){let q=$('searchProduct').value.toLowerCase();let 
 async function addById(id){let p=(await products()).find(x=>x.id===Number(id));if(!p)return;if(p.stock<=0){toast('Stok habis');return}let c=cart.find(x=>x.id===p.id);if(c){if(c.qty>=p.stock){toast('Stok tidak cukup');return}c.qty++}else cart.push({...p,qty:1});renderCart()}
 function renderCart(){$('cartList').innerHTML=cart.length?cart.map(p=>`<div class="line"><div><b>${esc(p.name)}</b><small>${p.qty} × ${money(p.price)}</small></div><div><b>${money(p.qty*p.price)}</b> <button data-remove="${p.id}">×</button></div></div>`).join(''):'<div class="empty">Belum ada barang</div>';$('cartTotal').textContent=money(cart.reduce((s,p)=>s+p.qty*p.price,0));calcChange()}
 function calcChange(){let t=cart.reduce((s,p)=>s+p.qty*p.price,0);$('change').textContent='Kembalian: '+money(Math.max(0,+$('paid').value-t))}
-$('paid').oninput=calcChange;$('searchProduct').oninput=renderChoices;$('manageSearch').oninput=async()=>{let q=$('manageSearch').value.toLowerCase();$('productList').innerHTML=(await products()).filter(p=>p.name.toLowerCase().includes(q)||(p.barcode||'').includes(q)).map(p=>`<div class="line"><div><b>${esc(p.name)}</b><small>Kode: ${esc(p.barcode||'-')} • Stok: ${p.stock} • ${money(p.price)}</small></div><button data-del="${p.id}">Hapus</button></div>`).join('')};
+$('paid').oninput=calcChange;$('paid').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('checkout').click()}};$('searchProduct').oninput=renderChoices;$('manageSearch').oninput=async()=>{let q=$('manageSearch').value.toLowerCase();$('productList').innerHTML=(await products()).filter(p=>p.name.toLowerCase().includes(q)||(p.barcode||'').includes(q)).map(p=>`<div class="line"><div><b>${esc(p.name)}</b><small>Kode: ${esc(p.barcode||'-')} • Stok: ${p.stock} • ${money(p.price)}</small></div><button data-del="${p.id}">Hapus</button></div>`).join('')};
 $('addBarcode').onclick=async()=>{let v=$('scanInput').value.trim();if(!v)return;let p=(await products()).find(x=>x.barcode===v);if(!p){toast('Barcode belum terdaftar. Input barang dahulu.');return}await addById(p.id);$('scanInput').value='';$('scanInput').focus()};$('scanInput').onkeydown=e=>{if(e.key==='Enter')$('addBarcode').click()};
 document.addEventListener('click',async e=>{let a=e.target.closest('[data-add]'),r=e.target.closest('[data-remove]'),d=e.target.closest('[data-del]');if(a)addById(a.dataset.add);if(r){cart=cart.filter(p=>p.id!==Number(r.dataset.remove));renderCart()}if(d){if(confirm('Hapus barang ini?')){await del('products',Number(d.dataset.del));render()}}});
 $('stockForm').onsubmit=async e=>{e.preventDefault();let id=+$('stockProduct').value,qty=+$('stockQty').value,p=(await products()).find(x=>x.id===id);if(!p||qty<1)return;p.stock+=qty;await put('products',p);await put('stock',{productId:id,name:p.name,qty,date:new Date().toISOString()});e.target.reset();toast('Stok berhasil ditambahkan');render()};
-function printReceipt(sale){
+function printReceipt(sale,w){
 let rows=sale.items.map(i=>'<tr><td>'+esc(i.name)+'<br><small>'+i.qty+' x '+money(i.price)+'</small></td><td style="text-align:right">'+money(i.qty*i.price)+'</td></tr>').join('');
 let html='<!doctype html><html lang="id"><head><meta charset="utf-8"><title>Struk UNYIL PRINTING</title><style>body{font:13px Arial,sans-serif;color:#000;width:280px;margin:12px auto}h2,p{text-align:center;margin:4px 0}hr{border:0;border-top:1px dashed #000;margin:10px 0}table{width:100%;border-collapse:collapse}td{padding:5px 0;vertical-align:top}.sum td{font-weight:bold}.center{text-align:center;font-size:11px}@media print{body{width:100%;margin:0}@page{margin:5mm}}</style></head><body><h2>UNYIL PRINTING</h2><p>TERIMA KASIH SUDAH BERBELANJA</p><hr><p style="text-align:left">Tanggal: '+new Date(sale.date).toLocaleString('id-ID')+'</p><hr><table>'+rows+'</table><hr><table class="sum"><tr><td>TOTAL</td><td style="text-align:right">'+money(sale.total)+'</td></tr><tr><td>UANG DITERIMA</td><td style="text-align:right">'+money(sale.paid)+'</td></tr><tr><td>KEMBALIAN</td><td style="text-align:right">'+money(sale.change)+'</td></tr></table><hr><p class="center">Barang yang sudah dibeli tidak dapat ditukar<br>Terima kasih 🙏</p><script>window.onload=function(){setTimeout(function(){window.print()},300)};<\/script></body></html>';
-let w=window.open('','_blank','width=420,height=700');
 if(w){w.document.open();w.document.write(html);w.document.close()}
 else{toast('Popup cetak diblokir. Izinkan popup untuk mencetak struk.')}
 }
@@ -28,13 +27,14 @@ $('checkout').onclick=async()=>{
 if(!cart.length){toast('Keranjang masih kosong');return}
 let total=cart.reduce((s,p)=>s+p.qty*p.price,0),paid=+$('paid').value;
 if(paid<total){toast('Uang diterima kurang');return}
+let printWindow=window.open('','_blank','width=420,height=700');
 let ps=await products();
 for(let c of cart){let p=ps.find(x=>x.id===c.id);if(!p||p.stock<c.qty){toast('Stok '+c.name+' tidak cukup');return}}
 for(let c of cart){let p=ps.find(x=>x.id===c.id);p.stock-=c.qty;await put('products',p)}
 let sale={date:new Date().toISOString(),items:cart.map(({id,name,price,cost,qty})=>({id,name,price,cost,qty})),total,paid,change:paid-total};
 await put('sales',sale);
 cart=[];$('paid').value='';toast('Transaksi berhasil disimpan. Menyiapkan struk...');
-render();printReceipt(sale)
+render();printReceipt(sale,printWindow)
 };
 async function renderReports(){let ss=(await all('sales')).sort((a,b)=>b.date.localeCompare(a.date)),ts=ss.filter(s=>s.date.slice(0,10)===today());$('todaySales').textContent=money(ts.reduce((a,s)=>a+s.total,0));$('todayCount').textContent=ts.length;$('salesHistory').innerHTML=ss.slice(0,40).map(s=>`<div class="line"><div><b>${new Date(s.date).toLocaleString('id-ID')}</b><small>${s.items.map(i=>esc(i.name)+' ×'+i.qty).join(', ')}</small></div><b>${money(s.total)}</b></div>`).join('')||'<p class="empty">Belum ada transaksi.</p>'}
 async function renderStock(){let ss=(await all('stock')).sort((a,b)=>b.date.localeCompare(a.date));$('stockHistory').innerHTML=ss.slice(0,30).map(s=>`<div class="line"><div>${esc(s.name)}<small>${new Date(s.date).toLocaleString('id-ID')}</small></div><b>+${s.qty}</b></div>`).join('')||'<p class="empty">Belum ada riwayat stok.</p>'}
