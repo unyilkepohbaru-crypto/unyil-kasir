@@ -13,6 +13,7 @@
 </nav>
 <main>
 <section id="kasir" class="page active">
+<div id="lowStockAlert" class="low-stock" hidden></div>
 <div class="panel"><h2>Transaksi penjualan</h2><div class="scanrow"><input id="scanInput" placeholder="Scan / ketik barcode barang" autocomplete="off"><button id="addBarcode">Tambah</button><button id="cameraBtn" class="secondary">Kamera</button></div><video id="scanner" playsinline hidden></video>
 <div class="scanrow"><input id="searchProduct" placeholder="Cari nama barang..."></div><div id="productChoices" class="choices"></div></div>
 <div class="panel"><h2>Keranjang</h2><div id="cartList" class="empty">Belum ada barang</div><div class="total"><span>Total belanja</span><strong id="cartTotal">Rp0</strong></div>
