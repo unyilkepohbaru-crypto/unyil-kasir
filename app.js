@@ -67,7 +67,7 @@ async function renderStock(){let ss=(await all('stock')).sort((a,b)=>b.date.loca
 $('exportCsv').onclick=async()=>{let ss=await all('sales'),rows=[['Tanggal','Barang','Jumlah','Harga','Total Transaksi']];ss.forEach(s=>s.items.forEach(i=>rows.push([s.date,i.name,i.qty,i.price,s.total])));let csv=rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(';')).join('\n'),a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}));a.download='laporan-unyil-kasir.csv';a.click();URL.revokeObjectURL(a.href)};
 document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab,.page').forEach(x=>x.classList.remove('active'));b.classList.add('active');$(b.dataset.page).classList.add('active');render()});
 $('cameraBtn').onclick=async()=>{if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;$('scanner').hidden=true;$('cameraBtn').textContent='Kamera';return}if(!('BarcodeDetector'in window)){toast('Pemindai kamera belum didukung browser ini. Gunakan scanner USB/Bluetooth atau ketik barcode.');return}try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});let v=$('scanner');v.srcObject=stream;v.hidden=false;await v.play();$('cameraBtn').textContent='Tutup kamera';let detector=new BarcodeDetector();let scan=async()=>{if(!stream)return;try{let codes=await detector.detect(v);if(codes.length){$('scanInput').value=codes[0].rawValue;$('addBarcode').click();$('cameraBtn').click();return}}catch{}requestAnimationFrame(scan)};scan()}catch{toast('Tidak dapat membuka kamera. Izinkan akses kamera.')}}
-$('storeName').value=getStoreName();$('storeAddress').value=getStoreAddress();loadPrinterSettings();
+$('storeName').value=getStoreName();$('storeAddress').value=getStoreAddress();$('storeNameTop').value=getStoreName();$('storeNameTop').onchange=()=>{let name=$('storeNameTop').value.trim()||'UNYIL PRINTING';$('storeNameTop').value=name;$('storeName').value=name;localStorage.setItem('unyilKasirStoreName',name);toast('Nama toko berhasil diganti')};loadPrinterSettings();
 function updatePrinterBadge(){
  const saved=localStorage.getItem('unyilKasirPrinterSaved')==='yes';
  const el=$('printerBadge');
@@ -103,6 +103,6 @@ $('testPrint').onclick=()=>{
  printReceipt(sample,w,true);
 };
 
-$('storeForm').onsubmit=e=>{e.preventDefault();localStorage.setItem('unyilKasirStoreName',$('storeName').value.trim()||'UNYIL PRINTING');localStorage.setItem('unyilKasirStoreAddress',$('storeAddress').value.trim());toast('Identitas toko untuk struk berhasil disimpan')};
+$('storeForm').onsubmit=e=>{e.preventDefault();localStorage.setItem('unyilKasirStoreName',$('storeName').value.trim()||'UNYIL PRINTING');$('storeNameTop').value=getStoreName();localStorage.setItem('unyilKasirStoreAddress',$('storeAddress').value.trim());toast('Identitas toko untuk struk berhasil disimpan')};
 window.addEventListener('online',()=>{$('net').textContent='ONLINE'});window.addEventListener('offline',()=>{$('net').textContent='OFFLINE SIAP'});
 (async()=>{await openDB();$('net').textContent=navigator.onLine?'ONLINE':'OFFLINE SIAP';await render();if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{})})().catch(e=>toast('Database gagal dibuka: '+e.message));
