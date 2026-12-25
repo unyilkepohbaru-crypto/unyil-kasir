@@ -100,12 +100,26 @@ jobs:
           }
           NODE
 
-      - name: Add Android camera and vibration permissions
-        run: |
-          sed -i '/<application/i\    <uses-permission android:name="android.permission.CAMERA" />\n    <uses-permission android:name="android.permission.VIBRATE" />' android/app/src/main/AndroidManifest.xml
-
       - name: Sync Capacitor
         run: npx cap sync android
+
+      - name: Add Android camera and vibration permissions
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path('android/app/src/main/AndroidManifest.xml')
+          s = p.read_text()
+          marker = '    <uses-permission android:name="android.permission.CAMERA" />'
+          if marker not in s:
+              s = s.replace('<application', '    <uses-permission android:name="android.permission.CAMERA" />\\n    <uses-permission android:name="android.permission.VIBRATE" />\\n    <uses-feature android:name="android.hardware.camera.any" android:required="false" />\\n    <application', 1)
+              p.write_text(s)
+          PY
+
+      - name: Restore stable Android debug signing key
+        uses: actions/cache@v4
+        with:
+          path: ~/.android/debug.keystore
+          key: unyil-kasir-debug-keystore-v2
 
       - name: Create Android debug signing key if missing
         run: |
@@ -113,12 +127,6 @@ jobs:
           if [ ! -f ~/.android/debug.keystore ]; then
             keytool -genkeypair -v -keystore ~/.android/debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
           fi
-
-      - name: Restore stable Android debug signing key
-        uses: actions/cache@v4
-        with:
-          path: ~/.android/debug.keystore
-          key: unyil-kasir-debug-keystore-v2
 
       - name: Build debug APK
         working-directory: android
