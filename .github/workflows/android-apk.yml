@@ -4,6 +4,9 @@ on:
   push:
     paths:
       - 'app.js'
+      - 'cloud-sync.js'
+      - 'firebase-entry.js'
+      - 'google-services.json'
       - 'index.html'
       - 'style.css'
       - 'manifest.webmanifest'
