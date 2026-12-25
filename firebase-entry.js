@@ -1,5 +1,5 @@
 import { initializeApp } from 'firebase/app';
-import { getAuth, GoogleAuthProvider, signInWithCredential, signInWithPopup, onAuthStateChanged, signOut, setPersistence, browserLocalPersistence } from 'firebase/auth';
+import { getAuth, GoogleAuthProvider, signInWithCredential, signInWithPopup, signInWithRedirect, onAuthStateChanged, signOut, setPersistence, browserLocalPersistence } from 'firebase/auth';
 import { getFirestore, collection, doc, getDoc, getDocs, setDoc, onSnapshot } from 'firebase/firestore';
 import { Capacitor } from '@capacitor/core';
 import { FirebaseAuthentication } from '@capacitor-firebase/authentication';
@@ -27,7 +27,17 @@ window.unyilFirebase = {
       const credential = GoogleAuthProvider.credential(idToken);
       return (await signInWithCredential(auth, credential)).user;
     }
-    return (await signInWithPopup(auth, new GoogleAuthProvider())).user;
+    await setPersistence(auth, browserLocalPersistence);
+    try {
+      return (await signInWithPopup(auth, new GoogleAuthProvider())).user;
+    } catch (error) {
+      const fallbackCodes = ['auth/popup-blocked', 'auth/operation-not-supported-in-this-environment', 'auth/web-storage-unsupported'];
+      if (fallbackCodes.includes(error?.code)) {
+        await signInWithRedirect(auth, new GoogleAuthProvider());
+        return null;
+      }
+      throw error;
+    }
   },
   async signOut() {
     try { if (Capacitor.isNativePlatform()) await FirebaseAuthentication.signOut(); } catch (error) { console.warn(error); }
