@@ -6,13 +6,15 @@
   "scripts": {
     "build:firebase": "esbuild firebase-entry.js --bundle --format=iife --platform=browser --target=es2020 --outfile=www/firebase-entry.js",
     "android:sync": "npx cap sync android",
-    "android:open": "npx cap open android"
+    "android:open": "npx cap open android",
+    "build:camera": "esbuild camera-entry.js --bundle --format=iife --platform=browser --target=es2020 --outfile=www/camera-entry.js"
   },
   "dependencies": {
     "@capacitor/android": "^7.4.3",
     "@capacitor/core": "^7.4.3",
     "@capacitor-firebase/authentication": "7.3.0",
-    "firebase": "^11.10.0"
+    "firebase": "^11.10.0",
+    "@capacitor/camera": "^7.0.2"
   },
   "devDependencies": {
     "@capacitor/cli": "^7.4.3",
