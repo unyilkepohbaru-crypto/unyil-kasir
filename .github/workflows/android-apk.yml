@@ -150,4 +150,4 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
-# Trigger fresh APK build for the latest Google login button fix.
+# Trigger fresh APK build for payment summary position update.
