@@ -36,7 +36,7 @@ function all(store){return new Promise((ok,no)=>{let r=db.transaction(store).obj
 function put(store,obj){const record={...obj,_cloudId:obj._cloudId||(window.crypto&&crypto.randomUUID?crypto.randomUUID():('u'+Date.now().toString(36)+Math.random().toString(36).slice(2))),_updatedAt:window.unyilCloudApplying?Number(obj._updatedAt||Date.now()):Date.now()};return new Promise((ok,no)=>{let t=db.transaction(store,'readwrite'),r=t.objectStore(store).put(record);r.onsuccess=()=>{if(window.unyilCloudQueueUpsert)window.unyilCloudQueueUpsert(store,record);ok(r.result)};r.onerror=()=>no(r.error)})}
 function del(store,id){return new Promise(ok=>{let t=db.transaction(store,'readwrite'),os=t.objectStore(store),g=os.get(id);g.onsuccess=()=>{const old=g.result;os.delete(id);if(old&&window.unyilCloudQueueDelete)window.unyilCloudQueueDelete(store,old)};t.oncomplete=ok})}
 async function products(){return (await all('products')).sort((a,b)=>a.name.localeCompare(b.name))}
-async function render(){let ps=await products();renderLowStock(ps);$('productList').innerHTML=ps.map(p=>`<div class="line"><div><b>${esc(p.name)}</b><small>Kode: ${esc(p.barcode||'-')} • Stok: ${p.stock} • Harga beli: ${money(p.cost)} • Harga jual: ${money(p.price)}</small></div><div class="product-actions"><button type="button" class="edit-product" data-edit="${p.id}">EDIT</button><button type="button" data-del="${p.id}">Hapus</button></div></div>`).join('')||'<p class="empty">Belum ada barang.</p>';renderStockChoices();$('itemCount').textContent=ps.length;renderChoices();renderCart();await renderReports();await renderStock()}
+async function render(){let ps=await products();renderLowStock(ps);$('productList').innerHTML=ps.map(p=>`<div class="line product-line">${p.photo?`<img class="product-thumb" src="${p.photo}" alt="${esc(p.name)}">`:''}<div class="product-line-info"><b>${esc(p.name)}</b><small>Kode: ${esc(p.barcode||'-')} • Stok: ${p.stock} • Harga beli: ${money(p.cost)} • Harga jual: ${money(p.price)}</small></div><div class="product-actions"><button type="button" class="edit-product" data-edit="${p.id}">EDIT</button><button type="button" data-del="${p.id}">Hapus</button></div></div>`).join('')||'<p class="empty">Belum ada barang.</p>';renderStockChoices();$('itemCount').textContent=ps.length;renderChoices();renderCart();await renderReports();await renderStock()}
 async function renderStockChoices(){
 let q=$('stockSearch').value.trim().toLowerCase(),ps=await products();
 let matches=ps.filter(p=>!q||p.name.toLowerCase().includes(q)||(p.barcode||'').toLowerCase().includes(q));
@@ -162,7 +162,30 @@ document.addEventListener('click',e=>{
  if(!btn)return;
  e.preventDefault();e.stopPropagation();toggleProductBarcodeCamera();
 },true);
-$('productForm').onsubmit=async e=>{e.preventDefault();let p={name:$('pName').value.trim(),barcode:$('pBarcode').value.trim(),cost:+$('pCost').value,price:+$('pPrice').value,stock:+$('pStock').value};if(!p.name||p.price<0)return;let ps=await products();if(p.barcode&&ps.some(x=>x.barcode===p.barcode)){toast('Barcode sudah digunakan');return}await put('products',p);e.target.reset();$('pStock').value=0;toast('Barang berhasil disimpan');render()};
+async function readProductPhoto(file){
+ if(!file)return '';
+ if(!file.type.startsWith('image/'))throw new Error('File harus berupa foto');
+ if(file.size>12*1024*1024)throw new Error('Ukuran foto maksimal 12 MB');
+ const bitmap=await createImageBitmap(file),scale=Math.min(1,900/Math.max(bitmap.width,bitmap.height));
+ const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(bitmap.width*scale));canvas.height=Math.max(1,Math.round(bitmap.height*scale));
+ canvas.getContext('2d').drawImage(bitmap,0,0,canvas.width,canvas.height);bitmap.close();
+ return canvas.toDataURL('image/jpeg',.78);
+}
+$('pPhoto').onchange=async()=>{
+ const file=$('pPhoto').files?.[0],box=$('pPhotoPreview');
+ if(!file){box.hidden=true;box.innerHTML='';return}
+ try{const photo=await readProductPhoto(file);box.innerHTML='<img alt="Pratinjau foto barang" src="'+photo+'">';box.hidden=false}
+ catch(err){$('pPhoto').value='';box.hidden=true;toast(err.message||'Foto tidak bisa dibaca')}
+};
+$('productForm').onsubmit=async e=>{
+ e.preventDefault();
+ let p={name:$('pName').value.trim(),barcode:$('pBarcode').value.trim(),cost:+$('pCost').value,price:+$('pPrice').value,stock:+$('pStock').value};
+ if(!p.name||p.price<0)return;
+ let ps=await products();if(p.barcode&&ps.some(x=>x.barcode===p.barcode)){toast('Barcode sudah digunakan');return}
+ try{const file=$('pPhoto').files?.[0];if(file)p.photo=await readProductPhoto(file)}
+ catch(err){toast(err.message||'Foto gagal diproses');return}
+ await put('products',p);e.target.reset();$('pStock').value=0;$('pPhotoPreview').hidden=true;$('pPhotoPreview').innerHTML='';toast('Barang berhasil disimpan');render()
+};
 async function renderChoices(){let q=$('searchProduct').value.trim().toLowerCase();if(!q){$('productChoices').innerHTML='';return}let ps=(await products()).filter(p=>p.name.toLowerCase().includes(q)||(p.barcode||'').toLowerCase().includes(q));$('productChoices').innerHTML=ps.slice(0,30).map(p=>`<div class="choice"><div><b>${esc(p.name)}</b><small> • ${money(p.price)}</small></div><button data-add="${p.id}" ${p.stock<1?'disabled':''}>Tambah</button></div>`).join('')||'<p class="empty">Barang tidak ditemukan.</p>'}
 async function addById(id){let p=(await products()).find(x=>x.id===Number(id));if(!p)return;if(p.stock<=0){toast('Stok habis');return}let c=cart.find(x=>x.id===p.id);if(c){if(c.qty>=p.stock){toast('Stok tidak cukup');return}c.qty++}else cart.push({...p,qty:1});renderCart()}
 function saveSaleDraft(){try{localStorage.setItem('unyilKasirSaleDraft',JSON.stringify({cart,paid:$('paid')?.value||'',paymentMethod}))}catch(e){}}
