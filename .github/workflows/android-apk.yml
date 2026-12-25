@@ -4,6 +4,7 @@ on:
   push:
     paths:
       - 'app.js'
+      - 'camera-entry.js'
       - 'cloud-sync.js'
       - 'firebase-entry.js'
       - 'google-services.json'
