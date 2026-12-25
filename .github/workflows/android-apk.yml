@@ -5,7 +5,7 @@ on:
     paths:
       - 'app.js'
       - 'camera-entry.js'
-      - 'cloud-sync.js'
+      - 'cloud-sync.js'\n      - 'pin-lock.js'
       - 'firebase-entry.js'
       - 'google-services.json'
       - 'index.html'
@@ -44,7 +44,7 @@ jobs:
       - name: Prepare Android web assets
         run: |
           mkdir -p www
-          cp index.html style.css app.js cloud-sync.js manifest.webmanifest unyil-kasir-icon.svg sw.js www/
+          cp index.html style.css app.js cloud-sync.js pin-lock.js manifest.webmanifest unyil-kasir-icon.svg sw.js www/
           cp camera-entry.js www/
           npm run build:camera
           npm run build:firebase
