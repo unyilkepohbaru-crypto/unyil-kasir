@@ -56,6 +56,16 @@ box.hidden=low.length===0;
 box.innerHTML=low.length?'<b>⚠️ PERINGATAN STOK MENIPIS</b><div>'+low.map(p=>'<div class="low-stock-item"><span>'+esc(p.name)+'</span><strong>Sisa '+Number(p.stock)+'</strong></div>').join('')+'</div>':'';
 }
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+async function openBarcodeCamera(selectId){
+ const preferred=await getBarcodeCameraConstraints(selectId);
+ try{return await navigator.mediaDevices.getUserMedia({audio:false,video:preferred});}
+ catch(firstError){
+  if(firstError?.name==='OverconstrainedError'||firstError?.name==='NotFoundError'||firstError?.name==='ConstraintNotSatisfiedError'){
+   return await navigator.mediaDevices.getUserMedia({audio:false,video:true});
+  }
+  throw firstError;
+ }
+}
 async function getBarcodeCameraConstraints(selectId){
  const choice=$(selectId)?.value||'environment';
  if(choice==='usb-hid'||choice==='bluetooth-hid')throw new Error('Mode scanner pistol tidak memakai kamera. Pilih kolom barcode, lalu scan; scanner akan mengetik kode dan Enter.');
@@ -103,7 +113,7 @@ async function toggleProductBarcodeCamera(){
  }
  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){toast('Kamera tidak tersedia. Buka halaman melalui HTTPS dan izinkan akses kamera.');return}
  try{
-  productCameraStream=await navigator.mediaDevices.getUserMedia({audio:false,video:await getBarcodeCameraConstraints('productCameraChoice')});
+  productCameraStream=await openBarcodeCamera('productCameraChoice');
   video.srcObject=productCameraStream;video.hidden=false;await video.play();btn.textContent='TUTUP KAMERA';
   if(!('BarcodeDetector'in window)){toast('Kamera sudah terbuka. Untuk membaca barcode, perbarui Chrome ke versi terbaru.');return}
   const detector=new BarcodeDetector();
@@ -122,7 +132,7 @@ async function toggleProductBarcodeCamera(){
    if(productCameraStream)requestAnimationFrame(scanProduct);
   };
   requestAnimationFrame(scanProduct);
- }catch(err){if(productCameraStream)productCameraStream.getTracks().forEach(t=>t.stop());productCameraStream=null;video.hidden=true;btn.textContent='📷 SCAN BARCODE DENGAN KAMERA';toast('Kamera gagal dibuka. Periksa izin kamera HP.')}
+ }catch(err){if(productCameraStream)productCameraStream.getTracks().forEach(t=>t.stop());productCameraStream=null;video.hidden=true;btn.textContent='📷 SCAN BARCODE DENGAN KAMERA';toast('Kamera gagal dibuka: '+(err?.message||'Periksa izin kamera HP.'))}
 }
 document.addEventListener('click',e=>{
  const btn=e.target.closest&&e.target.closest('#productCameraBtn');
@@ -169,7 +179,7 @@ async function toggleStockBarcodeCamera(){
  }
  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){toast('Kamera tidak tersedia. Buka melalui HTTPS dan izinkan akses kamera.');return}
  try{
-  stockStream=await navigator.mediaDevices.getUserMedia({audio:false,video:await getBarcodeCameraConstraints('stockCameraChoice')});
+  stockStream=await openBarcodeCamera('stockCameraChoice');
   video.srcObject=stockStream;video.hidden=false;await video.play();btn.textContent='TUTUP KAMERA';
   if(!('BarcodeDetector'in window)){toast('Kamera sudah terbuka. Untuk membaca barcode, perbarui Chrome ke versi terbaru.');return}
   const detector=new BarcodeDetector();
@@ -233,7 +243,7 @@ $('exportCsv').onclick=async()=>{let ss=await all('sales'),rows=[['Tanggal','Bar
 async function editProduct(id){let p=(await products()).find(x=>x.id===Number(id));if(!p)return;let name=prompt('Nama barang:',p.name);if(name===null)return;name=name.trim();if(!name){toast('Nama barang tidak boleh kosong');return}let barcode=prompt('Kode barcode:',p.barcode||'');if(barcode===null)return;barcode=barcode.trim();let ps=await products();if(barcode&&ps.some(x=>x.id!==p.id&&(x.barcode||'').trim().toLowerCase()===barcode.toLowerCase())){toast('Barcode sudah dipakai barang lain');return}let costText=prompt('Harga beli (Rp):',String(p.cost||0));if(costText===null)return;let priceText=prompt('Harga jual (Rp):',String(p.price||0));if(priceText===null)return;let cost=Number(costText),price=Number(priceText);if(!Number.isFinite(cost)||cost<0||!Number.isFinite(price)||price<0){toast('Harga harus berupa angka 0 atau lebih');return}p.name=name;p.barcode=barcode;p.cost=cost;p.price=price;await put('products',p);toast('Harga dan data barang berhasil diperbarui');render()}
 // Tab navigation is handled by window.unyilShowPage in index.html.
 let saleLastCode='',saleLastScanAt=0,saleScanBusy=false,saleBarcodeAbsentSince=0;
-async function toggleSaleBarcodeCamera(){if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;$('scanner').pause();$('scanner').srcObject=null;$('scanner').hidden=true;$('cameraBtn').textContent='Kamera';saleLastCode='';saleBarcodeAbsentSince=0;return}if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){toast('Kamera tidak tersedia. Buka link HTTPS di Chrome dan izinkan akses kamera.');return}try{let v=$('scanner');v.hidden=false;stream=await navigator.mediaDevices.getUserMedia({audio:false,video:await getBarcodeCameraConstraints('saleCameraChoice')});v.srcObject=stream;await v.play();$('cameraBtn').textContent='Tutup kamera';if(!('BarcodeDetector'in window)){toast('Kamera terbuka, tetapi browser belum mendukung pembacaan barcode. Perbarui Chrome.');return}let detector=new BarcodeDetector();let scan=async()=>{if(!stream)return;try{let codes=await detector.detect(v);if(codes.length){saleBarcodeAbsentSince=0;let code=codes[0].rawValue;if(code!==saleLastCode&&!saleScanBusy){saleLastCode=code;saleLastScanAt=Date.now();saleScanBusy=true;$('scanInput').value=code;$('addBarcode').click();setTimeout(()=>{saleScanBusy=false},350)}}else if(saleLastCode){if(!saleBarcodeAbsentSince)saleBarcodeAbsentSince=Date.now();else if(Date.now()-saleBarcodeAbsentSince>=700){saleLastCode='';saleBarcodeAbsentSince=0}}}catch{}if(stream)requestAnimationFrame(scan)};scan()}catch(err){if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;$('scanner').hidden=true;$('cameraBtn').textContent='Kamera';toast('Kamera gagal dibuka: '+(err?.message||'periksa izin kamera Chrome'));}}
+async function toggleSaleBarcodeCamera(){if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;$('scanner').pause();$('scanner').srcObject=null;$('scanner').hidden=true;$('cameraBtn').textContent='Kamera';saleLastCode='';saleBarcodeAbsentSince=0;return}if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){toast('Kamera tidak tersedia. Buka link HTTPS di Chrome dan izinkan akses kamera.');return}try{let v=$('scanner');v.hidden=false;stream=await openBarcodeCamera('saleCameraChoice');v.srcObject=stream;await v.play();$('cameraBtn').textContent='Tutup kamera';if(!('BarcodeDetector'in window)){toast('Kamera terbuka, tetapi browser belum mendukung pembacaan barcode. Perbarui Chrome.');return}let detector=new BarcodeDetector();let scan=async()=>{if(!stream)return;try{let codes=await detector.detect(v);if(codes.length){saleBarcodeAbsentSince=0;let code=codes[0].rawValue;if(code!==saleLastCode&&!saleScanBusy){saleLastCode=code;saleLastScanAt=Date.now();saleScanBusy=true;$('scanInput').value=code;$('addBarcode').click();setTimeout(()=>{saleScanBusy=false},350)}}else if(saleLastCode){if(!saleBarcodeAbsentSince)saleBarcodeAbsentSince=Date.now();else if(Date.now()-saleBarcodeAbsentSince>=700){saleLastCode='';saleBarcodeAbsentSince=0}}}catch{}if(stream)requestAnimationFrame(scan)};scan()}catch(err){if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;$('scanner').hidden=true;$('cameraBtn').textContent='Kamera';toast('Kamera gagal dibuka: '+(err?.message||'periksa izin kamera Chrome'));}}
 
 document.addEventListener('click',e=>{const btn=e.target.closest&&e.target.closest('#cameraBtn');if(!btn)return;e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();toggleSaleBarcodeCamera();},true);
 refreshBarcodeCameraChoices();$('storeName').value=getStoreName();$('storeAddress').value=getStoreAddress();$('storeNameTop').value=getStoreName();$('storeNameTop').onchange=()=>{let name=$('storeNameTop').value.trim()||'UNYIL PRINTING';$('storeNameTop').value=name;$('storeName').value=name;localStorage.setItem('unyilKasirStoreName',name);toast('Nama toko berhasil diganti')};loadPrinterSettings();
