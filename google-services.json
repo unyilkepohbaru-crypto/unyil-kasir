@@ -48,6 +48,14 @@
         {
           "client_id": "340669933632-j7amnf0b8m5ri3v387n8hrt2pl1q9o9p.apps.googleusercontent.com",
           "client_type": 3
+        },
+        {
+          "client_id": "340669933632-hbeebr19h7gugeekh9jdlls1o2i2bo5h.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.unyil.kasir",
+            "certificate_hash": "f50f963dfa5140e0974ca3bacc58407b2a577f26"
+          }
         }
       ],
       "api_key": [
