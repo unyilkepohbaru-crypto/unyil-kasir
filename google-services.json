@@ -1,0 +1,39 @@
+{
+  "project_info": {
+    "project_number": "340669933632",
+    "project_id": "unyil-kasir",
+    "storage_bucket": "unyil-kasir.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:340669933632:android:90f72ceced3474ffacd7a5",
+        "android_client_info": {
+          "package_name": "com.unyil.kasir"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "340669933632-j7amnf0b8m5ri3v387n8hrt2pl1q9o9p.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDLrVL58NNlfvufPMLTHfbXH62IQdAqdKw"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "340669933632-j7amnf0b8m5ri3v387n8hrt2pl1q9o9p.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
