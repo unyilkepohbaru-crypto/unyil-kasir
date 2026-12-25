@@ -1,6 +1,6 @@
 import { initializeApp } from 'firebase/app';
 import { getAuth, GoogleAuthProvider, signInWithCredential, signInWithPopup, onAuthStateChanged, signOut, setPersistence, browserLocalPersistence } from 'firebase/auth';
-import { getFirestore, collection, doc, getDocs, setDoc, onSnapshot } from 'firebase/firestore';
+import { getFirestore, collection, doc, getDoc, getDocs, setDoc, onSnapshot } from 'firebase/firestore';
 import { Capacitor } from '@capacitor/core';
 import { FirebaseAuthentication } from '@capacitor-firebase/authentication';
 
@@ -18,7 +18,7 @@ const db = getFirestore(app);
 if (!Capacitor.isNativePlatform()) setPersistence(auth, browserLocalPersistence).catch(console.error);
 
 window.unyilFirebase = {
-  auth, db, collection, doc, getDocs, setDoc, onSnapshot, onAuthStateChanged,
+  auth, db, collection, doc, getDoc, getDocs, setDoc, onSnapshot, onAuthStateChanged,
   async signInGoogle() {
     if (Capacitor.isNativePlatform()) {
       const result = await FirebaseAuthentication.signInWithGoogle({ useCredentialManager: false });
