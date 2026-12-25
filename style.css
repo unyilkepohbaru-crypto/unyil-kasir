@@ -731,3 +731,91 @@ video#scanner[hidden],video#productScanner[hidden],video#stockScanner[hidden]{
     max-height:24dvh !important;
   }
 }
+
+
+/* Final layout override: allow natural vertical touch scrolling on every screen size. */
+html, body {
+  height: 100%;
+  min-height: 100%;
+  overflow: hidden;
+  overscroll-behavior: auto;
+}
+body {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  min-height: 0;
+}
+main {
+  flex: 1 1 auto;
+  height: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+main > .page,
+main > .page.active,
+main > #kasir.page.active,
+main > .page.active#barang,
+main > .page.active#stok,
+main > .page.active#laporan,
+main > .page.active#pengaturan {
+  display: block !important;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  max-width: none;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-y: contain;
+  touch-action: pan-y;
+  padding-bottom: max(18px, env(safe-area-inset-bottom));
+}
+main > .page:not(.active) {
+  display: none !important;
+}
+#kasir .sale-left,
+#kasir .sale-right,
+.sale-left,
+.sale-right {
+  display: block !important;
+  width: 100%;
+  max-height: none !important;
+  min-height: 0;
+  overflow: visible !important;
+}
+.sale-right .calculator-panel,
+.sale-right .cash-calculator {
+  position: static !important;
+  max-height: none !important;
+  overflow: visible !important;
+}
+.page .panel {
+  flex: none;
+  min-height: auto;
+  overflow: visible;
+}
+#scanner, #productScanner, #stockScanner, video {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+  max-height: 32dvh;
+  object-fit: contain;
+}
+#scanner[hidden], #productScanner[hidden], #stockScanner[hidden], video[hidden] {
+  display: none !important;
+}
+@media (orientation: landscape) {
+  main > #kasir.page.active {
+    display: block !important;
+  }
+  #kasir .sale-left, #kasir .sale-right {
+    width: 100%;
+    max-height: none !important;
+    overflow: visible !important;
+  }
+  #scanner, #productScanner, #stockScanner, video {
+    max-height: 38dvh;
+  }
+}
