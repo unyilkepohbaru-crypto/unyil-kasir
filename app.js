@@ -66,7 +66,9 @@ async function getBarcodeCameraConstraints(selectId){
   if(!usb)throw new Error('USB Camera belum terdeteksi. Sambungkan kamera OTG dan izinkan akses kamera.');
   return {deviceId:{exact:usb.deviceId}};
  }
- return {facingMode:{ideal:choice}};
+ // Gunakan kamera yang dipilih secara tegas agar pilihan belakang tidak
+ // diam-diam diarahkan ke kamera depan oleh WebView Android.
+ return {facingMode:{exact:choice}};
 }
 async function openBarcodeCamera(selectId){
  if(window.unyilCamera?.requestPermissions){
@@ -80,8 +82,20 @@ async function openBarcodeCamera(selectId){
   return await navigator.mediaDevices.getUserMedia({audio:false,video:constraints});
  }catch(firstError){
   if(choice==='usb'||choice==='usb-hid'||choice==='bluetooth-hid')throw firstError;
-  if(firstError?.name==='OverconstrainedError'||firstError?.name==='NotFoundError'||firstError?.name==='ConstraintNotSatisfiedError'){
-   return await navigator.mediaDevices.getUserMedia({audio:false,video:true});
+
+  // Sebagian WebView Android tidak konsisten menerapkan facingMode.
+  // Jika kamera belakang gagal dipilih, cari perangkat kamera berlabel rear/back.
+  if(choice==='environment'&&navigator.mediaDevices?.enumerateDevices){
+   try{
+    const devices=await navigator.mediaDevices.enumerateDevices();
+    const cameras=devices.filter(d=>d.kind==='videoinput');
+    const rear=cameras.find(d=>/(back|rear|environment|world)/i.test(d.label||'')&&!/(front|user|selfie)/i.test(d.label||''));
+    if(rear?.deviceId){
+     return await navigator.mediaDevices.getUserMedia({audio:false,video:{deviceId:{exact:rear.deviceId}}});
+    }
+   }catch(rearError){
+    throw new Error('Kamera belakang tidak dapat dipilih. Periksa izin kamera dan coba tutup aplikasi kamera lain.');
+   }
   }
   throw firstError;
  }
