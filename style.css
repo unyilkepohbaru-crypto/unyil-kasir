@@ -898,3 +898,6 @@ main > .page:not(.active) { display: none !important; }
 /* Keypad kalkulator: urutan tetap 1-9 lalu 0, 00, 000 di semua orientasi. */
 #kasir .numeric-pad{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;grid-auto-flow:row!important}
 #kasir .numeric-pad .pad-wide{grid-column:1/-1!important}
+
+/* Foto produk pada form input dan daftar stok */
+.photo-preview{margin:8px 0 14px;padding:8px;background:#eff6ff;border:1px solid #bfdbfe;border-radius:12px;text-align:center}.photo-preview img{max-width:100%;width:auto;max-height:180px;object-fit:contain;border-radius:8px}.product-line{align-items:center}.product-thumb{width:58px;height:58px;object-fit:cover;border-radius:10px;background:#e2e8f0;flex-shrink:0}.product-line-info{min-width:0;flex:1}.product-line-info small{overflow-wrap:anywhere}
