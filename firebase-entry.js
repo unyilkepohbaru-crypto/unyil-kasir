@@ -21,7 +21,7 @@ window.unyilFirebase = {
   auth, db, collection, doc, getDocs, setDoc, onSnapshot, onAuthStateChanged,
   async signInGoogle() {
     if (Capacitor.isNativePlatform()) {
-      const result = await FirebaseAuthentication.signInWithGoogle();
+      const result = await FirebaseAuthentication.signInWithGoogle({ useCredentialManager: false });
       const idToken = result?.credential?.idToken;
       if (!idToken) throw new Error('Token Google tidak ditemukan. Periksa SHA-1 dan google-services.json Firebase.');
       const credential = GoogleAuthProvider.credential(idToken);
