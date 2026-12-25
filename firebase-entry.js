@@ -5,7 +5,7 @@ import { Capacitor } from '@capacitor/core';
 import { FirebaseAuthentication } from '@capacitor-firebase/authentication';
 
 const firebaseConfig = {
-  apiKey: "AIzaSyB7OacJlT5KIpZTuby2PHJRJBRP-6aRQVnNM",
+  apiKey: "AIzaSyDLrVL58NNlfvufPMLTHfbXH62IQdAqdKw",
   authDomain: "unyil-kasir.firebaseapp.com",
   projectId: "unyil-kasir",
   storageBucket: "unyil-kasir.firebasestorage.app",
