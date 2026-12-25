@@ -22,6 +22,14 @@
           }
         },
         {
+          "client_id": "340669933632-eh71qj2fh2rdapquns6cieab09k7v0p0.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.unyil.kasir",
+            "certificate_hash": "eb83fc89e7a5907fbfdb782de28dc7522a3a9d89"
+          }
+        },
+        {
           "client_id": "340669933632-eljgt1af3kuqnbbb02l55eu36lq3aaae.apps.googleusercontent.com",
           "client_type": 1,
           "android_info": {
