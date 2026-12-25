@@ -155,3 +155,43 @@ footer {
   footer { display: none; }
   main > .page { padding-top: 4px; padding-bottom: 4px; }
 }
+
+
+/* Landscape phones: use the same stable, single-column page flow as portrait.
+   The app header and tabs stay fixed; only the current page content scrolls. */
+@media screen and (orientation: landscape) and (max-width: 900px) {
+  main > .page.active,
+  main > #kasir.page.active,
+  main > .page.active#barang,
+  main > .page.active#stok,
+  main > .page.active#laporan,
+  main > .page.active#pengaturan {
+    display: block !important;
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    overflow-x: hidden;
+    overflow-y: auto;
+  }
+  .sale-left, .sale-right {
+    display: block;
+    width: 100%;
+    max-height: none;
+    overflow: visible;
+  }
+  .sale-right .calculator-panel {
+    position: static;
+    max-height: none;
+    overflow: visible;
+  }
+  #scanner, #productScanner, #stockScanner {
+    max-width: 100%;
+    height: auto;
+    max-height: 30dvh;
+  }
+  .page.active#barang,
+  .page.active#stok,
+  .page.active#pengaturan {
+    grid-template-columns: none !important;
+  }
+}
