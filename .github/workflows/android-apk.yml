@@ -44,6 +44,8 @@ jobs:
         run: |
           mkdir -p www
           cp index.html style.css app.js cloud-sync.js manifest.webmanifest unyil-kasir-icon.svg sw.js www/
+          cp camera-entry.js www/
+          npm run build:camera
           npm run build:firebase
 
       - name: Generate Android project
