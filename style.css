@@ -83,3 +83,75 @@ html{min-height:100%;height:100%}body{min-height:100dvh}main{width:100%;min-widt
 @media(max-height:600px){.top h1{font-size:17px}.printer-bar{min-height:30px}.tabs{min-height:34px}.tab{min-width:55px;font-size:11px;padding:5px 4px}.page{padding:5px}.panel{padding:7px;margin-bottom:5px}.cash-calculator{padding:6px}.cash-keys button{min-height:32px;font-size:12px}.numeric-pad button{min-height:32px;font-size:16px}}
 @media(orientation:landscape) and (min-width:400px){main{padding-top:5px;padding-bottom:8px}#kasir{grid-template-columns:minmax(0,1fr) minmax(190px,.62fr);gap:clamp(6px,1vw,12px)}#scanner{height:clamp(100px,30dvh,230px);max-height:30dvh}.sale-right .calculator-panel{top:5px;max-height:calc(100dvh - 12px)}.sale-right .cash-calculator{padding:clamp(6px,1vh,12px)}.numeric-pad button{min-height:clamp(30px,7dvh,44px)}}
 @media(min-width:700px) and (orientation:portrait){main{max-width:1200px;margin:0 auto}#kasir.page.active{display:grid!important;grid-template-columns:minmax(0,1.15fr) minmax(300px,.85fr);gap:14px;align-items:start}.sale-left,.sale-right{min-width:0}.sale-right .calculator-panel{position:sticky;top:8px;max-height:calc(100dvh - 16px);overflow:auto}#scanner{max-height:30dvh}}
+
+
+/* Stable phone viewport: keep app chrome fixed and scroll only the active page. */
+html, body {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+}
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  height: 100dvh;
+  overscroll-behavior: none;
+}
+.top, .printer-bar, .tabs, footer {
+  flex: 0 0 auto;
+}
+main {
+  flex: 1 1 auto;
+  min-height: 0;
+  height: 0;
+  overflow: hidden;
+  padding-top: 0;
+  padding-bottom: 0;
+}
+main > .page {
+  height: 100%;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+}
+main > .page.active {
+  display: block !important;
+}
+main > #kasir.page.active {
+  display: block !important;
+}
+.sale-left, .sale-right {
+  min-width: 0;
+}
+footer {
+  padding: 5px 10px;
+  font-size: 10px;
+}
+@media (orientation: landscape) and (min-width: 400px) {
+  main > #kasir.page.active {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) minmax(190px, .62fr);
+    align-items: start;
+    gap: clamp(6px, 1vw, 12px);
+  }
+  .sale-left, .sale-right {
+    max-height: 100%;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+  }
+  .sale-right .calculator-panel {
+    position: static;
+    max-height: none;
+    overflow: visible;
+  }
+}
+@media (max-height: 600px) {
+  footer { display: none; }
+  main > .page { padding-top: 4px; padding-bottom: 4px; }
+}
