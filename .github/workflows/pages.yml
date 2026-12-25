@@ -1,10 +1,6 @@
 name: Publish UNYIL KASIR to GitHub Pages
 
 on:
-  push:
-    branches: [main]
-    paths-ignore:
-      - '.github/workflows/**'
   workflow_dispatch:
 
 permissions:
