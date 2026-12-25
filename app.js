@@ -69,6 +69,11 @@ async function getBarcodeCameraConstraints(selectId){
  return {facingMode:{ideal:choice}};
 }
 async function openBarcodeCamera(selectId){
+ if(window.unyilCamera?.requestPermissions){
+  const permission=await window.unyilCamera.requestPermissions({permissions:['camera']});
+  if(permission?.camera==='denied')throw new Error('Izin kamera ditolak. Aktifkan izin Kamera pada Pengaturan Android.');
+ }
+
  const choice=$(selectId)?.value||'environment';
  const constraints=await getBarcodeCameraConstraints(selectId);
  try{
