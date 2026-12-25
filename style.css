@@ -197,3 +197,84 @@ footer {
 }
 
 /* Receipt preview viewport sizing is paired with the print-paper dimensions in app.js. */
+
+
+/* Fit the application shell to the visible phone screen in portrait and landscape. */
+html,body{width:100%;height:100%;min-height:0;overflow:hidden}
+body{height:100dvh;min-height:0;display:flex;flex-direction:column;overscroll-behavior:none}
+.top,.printer-bar,.tabs,footer{flex:0 0 auto}
+.top{padding:clamp(4px,1dvh,10px) clamp(8px,2vw,16px)}
+.top h1{font-size:clamp(16px,2.2dvh,22px);margin:0}
+.today-date{font-size:clamp(9px,1.25dvh,12px);margin:0}
+.printer-bar{padding:clamp(3px,.7dvh,7px) 8px;gap:5px}
+.printer-badge,.printer-quick{font-size:clamp(9px,1.2dvh,11px);padding:5px 7px}
+.tabs{min-height:0;overflow-x:auto;overflow-y:hidden}
+.tab{min-width:0;padding:clamp(5px,1dvh,9px) 4px;font-size:clamp(10px,1.45dvh,13px)}
+main{flex:1 1 auto;width:100%;height:0;min-height:0;overflow:hidden;padding:0!important}
+main>.page{display:none!important;width:100%;height:100%;min-height:0;max-width:none;margin:0;padding:clamp(5px,1vw,10px);overflow:hidden!important}
+main>.page.active{display:flex!important;flex-direction:column;gap:clamp(5px,.8dvh,8px)}
+main>.page.active#kasir{display:grid!important;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:5px}
+#kasir .sale-left,#kasir .sale-right{min-width:0;min-height:0;max-height:100%;overflow:hidden;display:flex;flex-direction:column;gap:5px}
+#kasir .sale-left>.panel{min-height:0;margin:0;padding:clamp(6px,1vw,10px);overflow:hidden}
+#kasir .sale-left>.panel:first-child{flex:0 0 auto}
+#kasir .sale-left>.panel:nth-child(2){flex:1 1 auto;min-height:0;overflow:hidden}
+#kasir .sale-left>.payment-panel{flex:0 0 auto}
+#kasir .sale-left .panel h2{font-size:clamp(12px,1.6dvh,15px);margin:0 0 4px}
+#kasir .scanrow{gap:4px;margin:4px 0}
+#kasir input,#kasir select{padding:clamp(5px,.9dvh,8px);font-size:clamp(11px,1.5dvh,13px)}
+#kasir button{padding:clamp(5px,.9dvh,8px);font-size:clamp(10px,1.4dvh,12px)}
+#kasir .choices{max-height:10dvh;overflow:auto}
+#kasir #cartList{min-height:0;max-height:100%;overflow:auto}
+#kasir .total{margin:3px 0 0;padding:5px 0}
+#kasir .total strong{font-size:clamp(15px,2dvh,19px)}
+#kasir .pay-title{font-size:clamp(11px,1.5dvh,13px);margin:2px 0 4px}
+#kasir .payment-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin:0 0 4px}
+#kasir .payment-option{padding:4px;gap:1px;align-items:center;text-align:center}
+#kasir .pay-icon{font-size:clamp(14px,2.1dvh,20px)}
+#kasir .payment-option small{font-size:9px}
+#kasir .payment-confirm{padding:4px;margin:3px 0}
+#kasir .payment-confirm>small{font-size:9px}
+#kasir .change-display{padding:2px;margin:0;font-size:11px}
+#kasir .sale-right{min-height:0}
+#kasir .calculator-panel{min-height:0;overflow:hidden;margin:0;padding:5px}
+#kasir .cash-calculator{margin:0;padding:5px}
+#kasir .cash-calculator h3{font-size:clamp(12px,1.6dvh,15px)}
+#kasir .cash-calculator .hint{font-size:10px;padding:2px 0}
+#kasir .numeric-pad{gap:4px;margin-top:4px}
+#kasir .numeric-pad button{min-height:clamp(25px,4.5dvh,38px);padding:2px;font-size:clamp(13px,1.8dvh,17px)}
+#kasir .numeric-pad .pad-wide{min-height:clamp(24px,4dvh,34px);font-size:11px}
+#kasir .cash-summary{gap:3px;margin-top:5px;padding-top:4px;font-size:11px}
+#kasir #scanner{max-height:12dvh;height:auto}
+main>.page.active#barang,main>.page.active#stok,main>.page.active#laporan,main>.page.active#pengaturan{overflow-y:auto!important;overscroll-behavior:contain}
+main>.page.active#barang,main>.page.active#stok,main>.page.active#pengaturan{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));align-content:start;gap:6px}
+main>.page.active#laporan{display:block!important}
+main>.page:not(.active){display:none!important}
+footer{padding:2px 5px;font-size:9px}
+@media(orientation:landscape){
+ .top{padding:3px 10px}
+ .top h1{font-size:16px}
+ .printer-bar{padding:3px 8px}
+ .tab{padding:4px 5px}
+ main>.page.active#kasir{grid-template-columns:minmax(0,1fr) minmax(190px,.72fr);grid-template-rows:minmax(0,1fr)}
+ #kasir .sale-left{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.9fr);grid-template-rows:minmax(0,1fr) auto;align-content:stretch}
+ #kasir .sale-left>.panel:first-child{grid-column:1;grid-row:1}
+ #kasir .sale-left>.panel:nth-child(2){grid-column:2;grid-row:1}
+ #kasir .sale-left>.payment-panel{grid-column:1/-1;grid-row:2}
+ #kasir .sale-right{display:flex}
+ #kasir .calculator-panel{height:100%;overflow:auto}
+ #kasir .numeric-pad{grid-template-columns:repeat(4,minmax(0,1fr))}
+ #kasir .numeric-pad .pad-wide{grid-column:span 1}
+ #kasir .payment-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+ main>.page.active#barang,main>.page.active#stok,main>.page.active#pengaturan{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-height:650px){
+ .top{padding-top:2px;padding-bottom:2px}
+ .top h1{font-size:15px}
+ .today-date{display:none}
+ .printer-bar{padding:2px 6px}
+ .tab{padding-top:3px;padding-bottom:3px}
+ #kasir .sale-left>.panel{padding:4px}
+ #kasir .payment-option small{display:none}
+ #kasir .numeric-pad button{min-height:25px}
+ footer{display:none}
+}
