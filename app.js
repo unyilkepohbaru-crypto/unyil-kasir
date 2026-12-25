@@ -75,29 +75,30 @@ async function openBarcodeCamera(selectId){
   const permission=await window.unyilCamera.requestPermissions({permissions:['camera']});
   if(permission?.camera==='denied')throw new Error('Izin kamera ditolak. Aktifkan izin Kamera pada Pengaturan Android.');
  }
-
  const choice=$(selectId)?.value||'environment';
  const constraints=await getBarcodeCameraConstraints(selectId);
  try{
   return await navigator.mediaDevices.getUserMedia({audio:false,video:constraints});
  }catch(firstError){
   if(choice==='usb'||choice==='usb-hid'||choice==='bluetooth-hid')throw firstError;
-
-  // Sebagian WebView Android tidak konsisten menerapkan facingMode.
-  // Jika kamera belakang gagal dipilih, cari perangkat kamera berlabel rear/back.
-  if(choice==='environment'&&navigator.mediaDevices?.enumerateDevices){
-   try{
-    const devices=await navigator.mediaDevices.enumerateDevices();
-    const cameras=devices.filter(d=>d.kind==='videoinput');
-    const rear=cameras.find(d=>/(back|rear|environment|world)/i.test(d.label||'')&&!/(front|user|selfie)/i.test(d.label||''));
-    if(rear?.deviceId){
-     return await navigator.mediaDevices.getUserMedia({audio:false,video:{deviceId:{exact:rear.deviceId}}});
-    }
-   }catch(rearError){
-    throw new Error('Kamera belakang tidak dapat dipilih. Periksa izin kamera dan coba tutup aplikasi kamera lain.');
+  if(!navigator.mediaDevices?.enumerateDevices)throw firstError;
+  const wantFront=choice==='user';
+  try{
+   let devices=await navigator.mediaDevices.enumerateDevices();
+   if(!devices.some(d=>d.kind==='videoinput'&&d.label)){
+    try{const temp=await navigator.mediaDevices.getUserMedia({audio:false,video:true});temp.getTracks().forEach(t=>t.stop());}catch{}
+    devices=await navigator.mediaDevices.enumerateDevices();
    }
-  }
-  throw firstError;
+   const cameras=devices.filter(d=>d.kind==='videoinput'&&d.deviceId);
+   const frontPattern=/(front|user|selfie|facetime|facing.?front)/i;
+   const rearPattern=/(back|rear|environment|world|facing.?back)/i;
+   let candidates=cameras.filter(d=>wantFront?frontPattern.test(d.label||''):rearPattern.test(d.label||''));
+   if(!candidates.length)candidates=wantFront?cameras.slice(1):cameras.slice(0,1);
+   for(const camera of candidates){
+    try{return await navigator.mediaDevices.getUserMedia({audio:false,video:{deviceId:{exact:camera.deviceId}}});}catch{}
+   }
+  }catch(fallbackError){}
+  throw new Error(wantFront?'Kamera depan tidak dapat dibuka. Pastikan kamera tidak sedang dipakai aplikasi lain dan izin kamera aktif.':'Kamera belakang tidak dapat dibuka. Pastikan izin kamera aktif.');
  }
 }
 async function refreshBarcodeCameraChoices(){
