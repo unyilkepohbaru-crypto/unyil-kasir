@@ -894,3 +894,7 @@ main > .page:not(.active) { display: none !important; }
 @media (orientation: landscape) and (max-width: 759px) {
   main > #kasir.page.active { display: block !important; }
 }
+
+/* Keypad kalkulator: urutan tetap 1-9 lalu 0, 00, 000 di semua orientasi. */
+#kasir .numeric-pad{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;grid-auto-flow:row!important}
+#kasir .numeric-pad .pad-wide{grid-column:1/-1!important}
