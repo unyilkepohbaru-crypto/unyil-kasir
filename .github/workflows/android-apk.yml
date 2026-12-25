@@ -120,13 +120,15 @@ jobs:
       - name: Show APK signing SHA-1 for Firebase
         run: |
           APKSIGNER="$(find "$ANDROID_HOME/build-tools" -name apksigner -type f | sort | tail -n 1)"
-          "$APKSIGNER" verify --print-certs android/app/build/outputs/apk/debug/app-debug.apk
+          "$APKSIGNER" verify --print-certs android/app/build/outputs/apk/debug/app-debug.apk | tee android-signing.txt
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: unyil-kasir-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          path: |
+            android/app/build/outputs/apk/debug/app-debug.apk
+            android-signing.txt
           if-no-files-found: error
           retention-days: 30
 
