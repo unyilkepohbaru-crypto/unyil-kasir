@@ -33,8 +33,8 @@ function soundChange(){kasirTone(1046,0,.12,.13);kasirTone(1318,.14,.12,.13);kas
 
 function openDB(){return new Promise((ok,no)=>{let r=indexedDB.open(DB,1);r.onupgradeneeded=()=>{let d=r.result;for(let n of ['products','sales','stock'])if(!d.objectStoreNames.contains(n))d.createObjectStore(n,{keyPath:'id',autoIncrement:true})};r.onsuccess=()=>{db=r.result;ok()};r.onerror=()=>no(r.error)})}
 function all(store){return new Promise((ok,no)=>{let r=db.transaction(store).objectStore(store).getAll();r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)})}
-function put(store,obj){return new Promise((ok,no)=>{let t=db.transaction(store,'readwrite'),r=t.objectStore(store).put(obj);r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)})}
-function del(store,id){return new Promise(ok=>{let t=db.transaction(store,'readwrite');t.objectStore(store).delete(id);t.oncomplete=ok})}
+function put(store,obj){const record={...obj,_cloudId:obj._cloudId||(window.crypto&&crypto.randomUUID?crypto.randomUUID():('u'+Date.now().toString(36)+Math.random().toString(36).slice(2))),_updatedAt:Date.now()};return new Promise((ok,no)=>{let t=db.transaction(store,'readwrite'),r=t.objectStore(store).put(record);r.onsuccess=()=>{if(window.unyilCloudQueueUpsert)window.unyilCloudQueueUpsert(store,record);ok(r.result)};r.onerror=()=>no(r.error)})}
+function del(store,id){return new Promise(ok=>{let t=db.transaction(store,'readwrite'),os=t.objectStore(store),g=os.get(id);g.onsuccess=()=>{const old=g.result;os.delete(id);if(old&&window.unyilCloudQueueDelete)window.unyilCloudQueueDelete(store,old)};t.oncomplete=ok})}
 async function products(){return (await all('products')).sort((a,b)=>a.name.localeCompare(b.name))}
 async function render(){let ps=await products();renderLowStock(ps);$('productList').innerHTML=ps.map(p=>`<div class="line"><div><b>${esc(p.name)}</b><small>Kode: ${esc(p.barcode||'-')} • Stok: ${p.stock} • Harga beli: ${money(p.cost)} • Harga jual: ${money(p.price)}</small></div><div class="product-actions"><button type="button" class="edit-product" data-edit="${p.id}">EDIT</button><button type="button" data-del="${p.id}">Hapus</button></div></div>`).join('')||'<p class="empty">Belum ada barang.</p>';renderStockChoices();$('itemCount').textContent=ps.length;renderChoices();renderCart();await renderReports();await renderStock()}
 async function renderStockChoices(){
@@ -326,4 +326,4 @@ window.addEventListener('online',checkRealNetwork);
 window.addEventListener('offline',checkRealNetwork);
 updateTodayDate();setInterval(updateTodayDate,60000);setInterval(checkRealNetwork,30000);
 window.addEventListener('pagehide',saveSaleDraft);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')saveSaleDraft()});
-(async()=>{await openDB();restoreSaleDraft();await checkRealNetwork();await render();if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{})})().catch(e=>toast('Database gagal dibuka: '+e.message));
+(async()=>{await openDB();window.unyilDbReadyFlag=true;window.dispatchEvent(new Event('unyilDbReady'));restoreSaleDraft();await checkRealNetwork();await render();if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{})})().catch(e=>toast('Database gagal dibuka: '+e.message));
