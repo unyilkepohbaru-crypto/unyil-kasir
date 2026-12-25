@@ -14,6 +14,14 @@
       },
       "oauth_client": [
         {
+          "client_id": "340669933632-81ir9mkslrat964q3na6s2ord2n8rc1o.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.unyil.kasir",
+            "certificate_hash": "263aa82d61d347f36d84646eb4e894de832141d2"
+          }
+        },
+        {
           "client_id": "340669933632-eljgt1af3kuqnbbb02l55eu36lq3aaae.apps.googleusercontent.com",
           "client_type": 1,
           "android_info": {
