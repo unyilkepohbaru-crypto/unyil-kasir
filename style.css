@@ -901,3 +901,17 @@ main > .page:not(.active) { display: none !important; }
 
 /* Foto produk pada form input dan daftar stok */
 .photo-preview{margin:8px 0 14px;padding:8px;background:#eff6ff;border:1px solid #bfdbfe;border-radius:12px;text-align:center}.photo-preview img{max-width:100%;width:auto;max-height:180px;object-fit:contain;border-radius:8px}.product-line{align-items:center}.product-thumb{width:58px;height:58px;object-fit:cover;border-radius:10px;background:#e2e8f0;flex-shrink:0}.product-line-info{min-width:0;flex:1}.product-line-info small{overflow-wrap:anywhere}
+
+
+/* Kunci layar PIN UNYIL KASIR */
+.unyil-pin-gate{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;padding:22px;background:linear-gradient(145deg,#075985,#0e7490);padding-top:max(22px,env(safe-area-inset-top));padding-bottom:max(22px,env(safe-area-inset-bottom))}
+.unyil-pin-gate[hidden]{display:none!important}
+.unyil-pin-card{width:min(100%,390px);padding:26px 22px;background:#fff;color:#0f172a;border-radius:22px;box-shadow:0 20px 60px #082f4933;text-align:center}
+.unyil-pin-logo{font-size:42px;margin-bottom:8px}
+.unyil-pin-card h2{margin:6px 0 10px;color:#075985}
+.unyil-pin-card p{color:#475569;line-height:1.5}
+.unyil-pin-card form{display:grid;gap:12px;margin:18px 0 12px}
+.unyil-pin-card input{width:100%;box-sizing:border-box;text-align:center;font-size:24px;letter-spacing:8px;padding:14px;border:2px solid #bae6fd;border-radius:12px}
+.unyil-pin-card button{width:100%;min-height:46px}
+.unyil-pin-card small{display:block;margin-top:14px;color:#64748b}
+body.pin-locked{overflow:hidden!important}
