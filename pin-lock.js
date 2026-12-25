@@ -17,7 +17,7 @@ async function digest(pin,salt){
 }
 async function loadSecurity(user){
  currentUser=user||null;securityRef=null;securityData=null;
- if(!user){status('Masuk dengan Google toko untuk mengatur PIN.');return}
+ if(!user){status('Masuk dengan Google toko untuk mengatur PIN.');gate(false);return}
  const fb=window.unyilFirebase;
  securityRef=fb.doc(fb.db,'users',user.uid,'settings','security');
  try{
