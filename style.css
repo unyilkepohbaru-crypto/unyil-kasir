@@ -417,3 +417,73 @@ footer{padding:2px 5px;font-size:9px}
   #kasir .numeric-pad button { font-size:clamp(12px,2.8dvh,18px); }
   #kasir .cash-summary { font-size:10px; }
 }
+
+
+/* Anti-clipping safety pass: prioritize showing every control on short, small,
+   large and tablet screens. If the available viewport is insufficient, allow
+   the page to scroll rather than cutting off its contents. */
+html, body { min-width:0; }
+main { min-width:0; }
+main > .page.active {
+  min-width:0;
+  min-height:100%;
+  height:auto;
+  overflow-x:hidden!important;
+  overflow-y:auto!important;
+  overscroll-behavior-y:contain;
+}
+main > #kasir.page.active {
+  min-height:100%;
+  height:auto;
+  grid-template-rows:auto!important;
+  overflow-x:hidden!important;
+  overflow-y:auto!important;
+  align-content:start;
+}
+#kasir .sale-left, #kasir .sale-right {
+  min-width:0;
+  min-height:0;
+  max-height:none;
+  height:auto;
+  overflow:visible!important;
+}
+#kasir .sale-left > .panel,
+#kasir .calculator-panel,
+#kasir .cash-calculator {
+  min-width:0;
+  max-height:none;
+  overflow:visible;
+}
+#kasir .numeric-pad button,
+#kasir .payment-option,
+#kasir button,
+#kasir input,
+#kasir select {
+  min-width:0;
+  max-width:100%;
+  overflow-wrap:anywhere;
+}
+@media screen and (orientation:landscape) {
+  main > #kasir.page.active {
+    grid-template-rows:minmax(0,auto)!important;
+    align-items:start;
+  }
+  #kasir .sale-left {
+    grid-template-rows:minmax(220px,auto) auto!important;
+    align-content:start;
+  }
+  #kasir .sale-right { align-self:stretch; }
+  #kasir .calculator-panel { height:auto; min-height:100%; }
+  #kasir .numeric-pad { grid-auto-rows:minmax(34px,auto); }
+}
+@media screen and (max-height:520px) {
+  main > .page.active { padding-bottom:12px!important; }
+  #kasir .sale-left { grid-template-rows:auto auto!important; }
+  #kasir .sale-left > .panel { min-height:150px; }
+  #kasir .calculator-panel { min-height:300px; }
+  #kasir .numeric-pad { grid-auto-rows:minmax(34px,auto); }
+}
+@media screen and (min-width:700px) {
+  main > .page.active { padding:clamp(8px,1.4vw,18px); }
+  #kasir .sale-left, #kasir .sale-right { min-width:0; }
+}
