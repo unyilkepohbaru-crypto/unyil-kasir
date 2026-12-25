@@ -151,3 +151,5 @@ jobs:
           retention-days: 30
 
 # Trigger fresh APK build for payment summary position update.
+
+# Rebuild APK with payment summary moved under cart total.
