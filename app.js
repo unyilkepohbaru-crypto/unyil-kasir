@@ -259,13 +259,12 @@ document.addEventListener('click',e=>{
 $('stockSearch').oninput=()=>{selectedStockId=null;$('stockSelected').textContent='Pilih barang dari daftar.';renderStockChoices()};
 $('stockSearch').onkeydown=async e=>{if(e.key==='Enter'){e.preventDefault();let q=$('stockSearch').value.trim().toLowerCase(),ps=await products(),p=ps.find(x=>(x.barcode||'').toLowerCase()===q)||ps.find(x=>x.name.toLowerCase()===q);if(p)selectStockProduct(p.id);else toast('Barang tidak ditemukan')}}; 
 $('stockForm').onsubmit=async e=>{e.preventDefault();let id=selectedStockId,qty=+$('stockQty').value,p=(await products()).find(x=>x.id===id);if(!p){toast('Pilih barang dengan nama atau barcode dahulu');return}if(qty<1)return;p.stock+=qty;await put('products',p);await put('stock',{productId:id,name:p.name,qty,date:new Date().toISOString()});e.target.reset();selectedStockId=null;$('stockSelected').textContent='Belum ada barang dipilih.';toast('Stok '+p.name+' berhasil ditambahkan');render()};
-function printReceipt(sale,w,forcePrint=false){
+function printReceipt(sale,w=null,forcePrint=false){
 let rows=sale.items.map(i=>'<tr><td>'+esc(i.name)+'<br><small>'+i.qty+' x '+money(i.price)+'</small></td><td style="text-align:right">'+money(i.qty*i.price)+'</td></tr>').join('');
 let storeName=esc(sale.storeName||getStoreName()),storeAddress=esc(sale.storeAddress||getStoreAddress());
 let paper=localStorage.getItem('unyilKasirPrinterPaper')||'driver',paperWidth=paper==='58'?'58mm':paper==='80'?'80mm':'auto';
 let html='<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Struk '+storeName+'</title><style>body{box-sizing:border-box;font:13px Arial,sans-serif;color:#000;width:'+paperWidth+';max-width:100%;margin:12px auto}h2,p{text-align:center;margin:4px 0}hr{border:0;border-top:1px dashed #000;margin:10px 0}table{width:100%;table-layout:fixed;border-collapse:collapse}td{padding:5px 0;vertical-align:top;overflow-wrap:anywhere}.sum td{font-weight:bold}.center{text-align:center;font-size:11px}@media screen{html,body{min-height:100%;max-width:100%;overflow-x:hidden}body{width:calc(100vw - 16px);max-width:420px;margin:8px auto;padding:8px}h2{font-size:clamp(17px,5vw,22px)}}@media print{body{width:100%;max-width:none;margin:0;padding:0}@page{size:'+paperWidth+' auto;margin:3mm}}</style></head><body><h2>'+storeName+'</h2>'+(storeAddress?'<p>'+storeAddress+'</p>':'')+'<p>STRUK PEMBELIAN</p><hr><p style="text-align:left">Tanggal: '+new Date(sale.date).toLocaleString('id-ID')+'</p><hr><table>'+rows+'</table><hr><table class="sum"><tr><td>METODE BAYAR</td><td style="text-align:right">'+esc(sale.paymentMethod||'Tunai')+'</td></tr><tr><td>TOTAL</td><td style="text-align:right">'+money(sale.total)+'</td></tr><tr><td>UANG DITERIMA</td><td style="text-align:right">'+money(sale.paid)+'</td></tr><tr><td>KEMBALIAN</td><td style="text-align:right">'+money(sale.change)+'</td></tr></table><hr><p class="center">Barang yang sudah dibeli tidak dapat ditukar<br>Terima kasih 🙏</p><script>window.onload=function(){if('+(forcePrint?'true':'false')+'||localStorage.getItem("unyilKasirAutoPrint")!=="false"){setTimeout(function(){window.print()},300)}};<\/script></body></html>';
-if(w){w.document.open();w.document.write(html);w.document.close()}
-else{toast('Popup cetak diblokir. Izinkan popup untuk mencetak struk.')}
+let frame=document.getElementById('unyilReceiptFrame');if(!frame){frame=document.createElement('iframe');frame.id='unyilReceiptFrame';frame.title='Cetak struk';frame.style.cssText='position:fixed;right:0;bottom:0;width:1px;height:1px;border:0;opacity:0;pointer-events:none';document.body.appendChild(frame)}try{let doc=frame.contentDocument||frame.contentWindow.document;doc.open();doc.write(html);doc.close()}catch(err){toast('Struk tidak dapat dibuka: '+err.message)}
 }
 $('checkout').onclick=async()=>{
 prepareKasirAudio();
@@ -273,7 +272,7 @@ if(!cart.length){toast('Keranjang masih kosong');return}
 let total=cart.reduce((s,p)=>s+p.qty*p.price,0),paid=paymentMethod==='Tunai'?+$('paid').value:total;
 if(paymentMethod==='Tunai'&&paid<total){toast('Uang diterima kurang');return}
 if(paymentMethod!=='Tunai'&&!$('paymentConfirmed').checked){toast('Konfirmasi pembayaran sudah diterima dahulu');return}
-let printWindow=window.open('','_blank','width=420,height=700');
+
 let ps=await products();
 for(let c of cart){let p=ps.find(x=>x.id===c.id);if(!p||p.stock<c.qty){toast('Stok '+c.name+' tidak cukup');return}}
 for(let c of cart){let p=ps.find(x=>x.id===c.id);p.stock-=c.qty;await put('products',p)}
@@ -282,7 +281,7 @@ await put('sales',sale);
 soundPayment();
 if(sale.change>0)soundChange();
 cart=[];$('paid').value='';$('paymentConfirmed').checked=false;$('searchProduct').value='';$('productChoices').innerHTML='';$('scanInput').value='';toast('Transaksi berhasil disimpan. Keranjang dan daftar barang dikosongkan. Menyiapkan struk...');
-await render();let lowNow=(await products()).filter(p=>Number(p.stock)<=2);if(lowNow.length)toast('Peringatan: '+lowNow.length+' barang stok tinggal 2 atau kurang');printReceipt(sale,printWindow)
+await render();let lowNow=(await products()).filter(p=>Number(p.stock)<=2);if(lowNow.length)toast('Peringatan: '+lowNow.length+' barang stok tinggal 2 atau kurang');printReceipt(sale,null)
 };
 async function renderReports(){let ss=(await all('sales')).sort((a,b)=>b.date.localeCompare(a.date)),ts=ss.filter(s=>s.date.slice(0,10)===today());$('todaySales').textContent=money(ts.reduce((a,s)=>a+Number(s.total||0),0));$('todayProfit').textContent=money(ts.reduce((a,s)=>a+s.items.reduce((v,i)=>v+(Number(i.price||0)-Number(i.cost||0))*Number(i.qty||0),0),0));$('todayCount').textContent=ts.length;$('reportMonth').value=$('reportMonth').value||today().slice(0,7);let month=$('reportMonth').value,ms=ss.filter(s=>s.date.slice(0,7)===month),revenue=ms.reduce((a,s)=>a+Number(s.total||0),0),capital=0,qty=0,missingCost=false;ms.forEach(s=>s.items.forEach(i=>{qty+=Number(i.qty||0);if(i.cost===undefined||i.cost===null||i.cost==='')missingCost=true;capital+=Number(i.cost||0)*Number(i.qty||0)}));$('monthRevenue').textContent=money(revenue);$('monthCapital').textContent=money(capital);$('monthProfit').textContent=money(revenue-capital);$('monthCount').textContent=ms.length;$('monthItems').textContent=qty;$('monthNote').textContent=missingCost?'Catatan: ada transaksi lama tanpa data harga beli. Modal dan keuntungan bulan tersebut belum sepenuhnya akurat.':'Modal dihitung dari harga beli yang tersimpan saat transaksi dilakukan.';$('salesHistory').innerHTML=ss.slice(0,40).map(s=>`<div class="line"><div><b>${new Date(s.date).toLocaleString('id-ID')}</b><small>${s.items.map(i=>esc(i.name)+' ×'+i.qty).join(', ')}</small></div><b>${money(s.total)}</b></div>`).join('')||'<p class="empty">Belum ada transaksi.</p>'}
 async function renderStock(){let ss=(await all('stock')).sort((a,b)=>b.date.localeCompare(a.date));$('stockHistory').innerHTML=ss.slice(0,30).map(s=>`<div class="line"><div>${esc(s.name)}<small>${new Date(s.date).toLocaleString('id-ID')}</small></div><b>+${s.qty}</b></div>`).join('')||'<p class="empty">Belum ada riwayat stok.</p>'}
@@ -386,9 +385,7 @@ $('savePrinter').onclick=()=>{
 };
 $('testPrint').onclick=()=>{
  let sample={date:new Date().toISOString(),items:[{name:'TES CETAK UNYIL KASIR',qty:1,price:1000}],total:1000,paid:1000,change:0,paymentMethod:'TES',storeName:getStoreName(),storeAddress:getStoreAddress()};
- let w=window.open('','_blank','width=420,height=700');
- if(!w){toast('Izinkan popup untuk melakukan tes cetak');return}
- printReceipt(sample,w,true);
+ printReceipt(sample,null,true);
 };
 
 $('storeForm').onsubmit=e=>{e.preventDefault();localStorage.setItem('unyilKasirStoreName',$('storeName').value.trim()||'UNYIL PRINTING');$('storeNameTop').value=getStoreName();localStorage.setItem('unyilKasirStoreAddress',$('storeAddress').value.trim());toast('Identitas toko untuk struk berhasil disimpan')};
