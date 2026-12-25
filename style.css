@@ -278,3 +278,60 @@ footer{padding:2px 5px;font-size:9px}
  #kasir .numeric-pad button{min-height:25px}
  footer{display:none}
 }
+
+
+/* Landscape phone: enlarge the payment calculator and stretch it to the bottom of the visible screen. */
+@media screen and (orientation: landscape) and (max-width: 900px) {
+  main > #kasir.page.active { align-items: stretch; }
+  #kasir .sale-right {
+    height: 100%;
+    min-height: 0;
+    align-self: stretch;
+    overflow: hidden;
+  }
+  #kasir .calculator-panel {
+    display: flex;
+    flex: 1 1 auto;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    padding: clamp(6px, 1.2dvh, 12px);
+    overflow: hidden;
+  }
+  #kasir .cash-calculator {
+    display: flex;
+    flex: 1 1 auto;
+    min-height: 0;
+    flex-direction: column;
+    gap: clamp(3px, .7dvh, 7px);
+    padding: clamp(6px, 1.2dvh, 12px);
+  }
+  #kasir .cash-calculator h3 { font-size: clamp(15px, 2.5dvh, 21px); }
+  #kasir .cash-calculator .hint { font-size: clamp(10px, 1.7dvh, 13px); }
+  #kasir .numeric-pad {
+    flex: 1 1 auto;
+    min-height: 0;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-auto-rows: minmax(0, 1fr);
+    gap: clamp(5px, 1dvh, 9px);
+    margin-top: 2px;
+  }
+  #kasir .numeric-pad button,
+  #kasir .numeric-pad .pad-wide {
+    min-height: 0;
+    height: 100%;
+    padding: 2px;
+    font-size: clamp(17px, 3.2dvh, 25px);
+    border-radius: 11px;
+  }
+  #kasir .numeric-pad .pad-wide { grid-column: span 1; font-size: clamp(11px, 1.8dvh, 14px); }
+  #kasir .cash-summary {
+    flex: 0 0 auto;
+    grid-template-columns: 1fr auto;
+    gap: 3px 8px;
+    margin-top: 2px;
+    padding-top: 5px;
+    font-size: clamp(10px, 1.7dvh, 13px);
+  }
+  #kasir .cash-summary b { font-size: clamp(11px, 1.9dvh, 15px); }
+}
