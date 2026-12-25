@@ -195,3 +195,5 @@ footer {
     grid-template-columns: none !important;
   }
 }
+
+/* Receipt preview viewport sizing is paired with the print-paper dimensions in app.js. */
