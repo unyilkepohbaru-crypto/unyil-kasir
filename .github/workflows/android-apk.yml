@@ -5,7 +5,8 @@ on:
     paths:
       - 'app.js'
       - 'camera-entry.js'
-      - 'cloud-sync.js'\n      - 'pin-lock.js'
+      - 'cloud-sync.js'
+      - 'pin-lock.js'
       - 'firebase-entry.js'
       - 'google-services.json'
       - 'index.html'
