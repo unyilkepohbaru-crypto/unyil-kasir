@@ -589,3 +589,103 @@ main > .page:not(.active) { display: none !important; }
   main > #kasir.page.active { display: block !important; }
   #kasir .numeric-pad { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; }
 }
+
+
+/* OVERRIDE TERAKHIR: alur halaman alami agar tidak ada panel yang terpotong.
+   Semua ukuran layar memakai gulir halaman; bukan tinggi tetap per panel. */
+html, body {
+  width:100% !important;
+  height:auto !important;
+  min-height:100% !important;
+  overflow-x:hidden !important;
+  overflow-y:auto !important;
+}
+body {
+  display:block !important;
+  min-height:100dvh !important;
+  height:auto !important;
+}
+header.top, .printer-bar, nav.tabs, footer {
+  position:relative;
+  flex:none !important;
+}
+nav.tabs {
+  position:sticky;
+  top:0;
+  z-index:30;
+  overflow-x:auto !important;
+  flex-wrap:nowrap;
+}
+nav.tabs .tab { flex:1 0 auto; min-width:64px; }
+main {
+  display:block !important;
+  width:100% !important;
+  height:auto !important;
+  min-height:0 !important;
+  overflow:visible !important;
+  padding:0 clamp(5px,1.5vw,16px) !important;
+}
+main > .page,
+main > .page.active,
+main > #kasir.page.active,
+main > .page.active#barang,
+main > .page.active#stok,
+main > .page.active#laporan,
+main > .page.active#pengaturan {
+  display:block !important;
+  width:100% !important;
+  max-width:1200px !important;
+  height:auto !important;
+  min-height:0 !important;
+  max-height:none !important;
+  margin:0 auto !important;
+  padding:clamp(7px,1.5vw,16px) !important;
+  overflow:visible !important;
+}
+main > .page:not(.active) { display:none !important; }
+#kasir .sale-left, #kasir .sale-right {
+  display:block !important;
+  width:100% !important;
+  height:auto !important;
+  min-height:0 !important;
+  max-height:none !important;
+  overflow:visible !important;
+}
+#kasir .panel, #kasir .calculator-panel, #kasir .cash-calculator {
+  height:auto !important;
+  min-height:0 !important;
+  max-height:none !important;
+  overflow:visible !important;
+  margin-bottom:10px !important;
+}
+#kasir .choices, #kasir #cartList {
+  max-height: min(42vh,360px) !important;
+  overflow-y:auto !important;
+}
+#kasir .numeric-pad {
+  grid-template-columns:repeat(4,minmax(0,1fr)) !important;
+  grid-auto-rows:minmax(44px,auto) !important;
+}
+#kasir .numeric-pad button, #kasir .numeric-pad .pad-wide {
+  min-height:44px !important;
+  height:auto !important;
+}
+#kasir .payment-grid {
+  grid-template-columns:repeat(2,minmax(0,1fr)) !important;
+}
+.panel, .panel * { min-width:0; }
+video, canvas, img { max-width:100%; }
+@media (min-width:760px) {
+  main > #kasir.page.active {
+    display:grid !important;
+    grid-template-columns:minmax(0,1.1fr) minmax(280px,.9fr) !important;
+    align-items:start !important;
+    gap:12px !important;
+  }
+  #kasir .sale-left, #kasir .sale-right { min-width:0 !important; }
+}
+@media (orientation:landscape) and (max-width:759px) {
+  main > #kasir.page.active { display:block !important; }
+  #kasir .sale-left, #kasir .sale-right { display:block !important; }
+  #kasir .numeric-pad { grid-template-columns:repeat(4,minmax(0,1fr)) !important; }
+}
