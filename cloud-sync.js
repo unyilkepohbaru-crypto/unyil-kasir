@@ -115,7 +115,7 @@ async function onUser(user){
 }
 function start(){
  const fb=window.unyilFirebase;
- if(!fb||!window.unyilDbReadyFlag)return;
+ if(!fb)return;
  const login=el('cloudLogin'),logout=el('cloudLogout'),sync=el('cloudSync');
  if(login&&!login.dataset.bound){
   login.dataset.bound='1';
@@ -139,5 +139,5 @@ function start(){
 }
 window.addEventListener('unyilFirebaseReady',start);
 window.addEventListener('unyilDbReady',start);
-if(window.unyilFirebase&&window.unyilDbReadyFlag)start();
+if(window.unyilFirebase)start();
 })();
