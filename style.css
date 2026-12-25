@@ -689,3 +689,45 @@ video, canvas, img { max-width:100%; }
   #kasir .sale-left, #kasir .sale-right { display:block !important; }
   #kasir .numeric-pad { grid-template-columns:repeat(4,minmax(0,1fr)) !important; }
 }
+
+
+/* CAMERA PREVIEW: isolate camera inside its own responsive frame.
+   Opening a camera must never enlarge the cashier page or force landscape. */
+html,body,main,.page,.panel,.scanrow,.sale-left,.sale-right{min-width:0;max-width:100%}
+html,body{overflow-x:hidden}
+.scanrow{width:100%;min-width:0;flex-wrap:wrap}
+.scanrow input{min-width:0;flex:1 1 150px}
+.camera-choice{max-width:100%;min-width:0}
+video#scanner,video#productScanner,video#stockScanner{
+  display:block;
+  width:100% !important;
+  max-width:100% !important;
+  min-width:0 !important;
+  height:clamp(145px,26dvh,235px) !important;
+  max-height:26dvh !important;
+  aspect-ratio:4 / 3;
+  object-fit:contain;
+  background:#071522;
+  border:1px solid #334155;
+  border-radius:12px;
+  margin:10px 0;
+}
+video#scanner[hidden],video#productScanner[hidden],video#stockScanner[hidden]{
+  display:none !important;
+}
+@media (orientation:landscape){
+  video#scanner,video#productScanner,video#stockScanner{
+    height:clamp(105px,22dvh,185px) !important;
+    max-height:22dvh !important;
+    width:min(100%,480px) !important;
+    margin:8px auto;
+  }
+}
+@media (max-width:480px){
+  .scanrow{gap:6px}
+  .scanrow button{flex:0 0 auto}
+  video#scanner,video#productScanner,video#stockScanner{
+    height:clamp(135px,24dvh,205px) !important;
+    max-height:24dvh !important;
+  }
+}
