@@ -819,3 +819,78 @@ main > .page:not(.active) {
     max-height: 38dvh;
   }
 }
+
+
+/* FIX SCROLL HP: halaman mengikuti tinggi seluruh isi, geser alami ke atas/bawah. */
+html, body {
+  width: 100% !important;
+  height: auto !important;
+  min-height: 100% !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  overscroll-behavior-y: auto !important;
+  touch-action: pan-y !important;
+}
+body {
+  display: block !important;
+  min-height: 100dvh !important;
+  height: auto !important;
+}
+main {
+  display: block !important;
+  width: 100% !important;
+  height: auto !important;
+  min-height: 0 !important;
+  overflow: visible !important;
+  padding-bottom: max(24px, env(safe-area-inset-bottom)) !important;
+}
+main > .page,
+main > .page.active,
+main > #kasir.page.active,
+main > .page.active#barang,
+main > .page.active#stok,
+main > .page.active#laporan,
+main > .page.active#pengaturan {
+  display: block !important;
+  width: 100% !important;
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  overflow: visible !important;
+  touch-action: pan-y !important;
+  -webkit-overflow-scrolling: auto !important;
+}
+main > .page:not(.active) { display: none !important; }
+#kasir .sale-left, #kasir .sale-right,
+.sale-left, .sale-right {
+  display: block !important;
+  width: 100% !important;
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  overflow: visible !important;
+}
+#kasir .panel, #kasir .calculator-panel, #kasir .cash-calculator,
+.page .panel {
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  overflow: visible !important;
+}
+#kasir #cartList, #kasir .choices {
+  max-height: min(42vh, 360px) !important;
+  overflow-y: auto !important;
+  touch-action: pan-y !important;
+}
+@media (min-width: 760px) {
+  main > #kasir.page.active {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1.1fr) minmax(280px, .9fr) !important;
+    align-items: start !important;
+    height: auto !important;
+    overflow: visible !important;
+  }
+}
+@media (orientation: landscape) and (max-width: 759px) {
+  main > #kasir.page.active { display: block !important; }
+}
