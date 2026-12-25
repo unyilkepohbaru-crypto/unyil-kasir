@@ -22,6 +22,14 @@
           }
         },
         {
+          "client_id": "340669933632-9tp0i56q7qprmk9umk3fjeut88jp5fpn.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.unyil.kasir",
+            "certificate_hash": "52e1ca83871c235c286d46e2cf9850677f40a95a"
+          }
+        },
+        {
           "client_id": "340669933632-eh71qj2fh2rdapquns6cieab09k7v0p0.apps.googleusercontent.com",
           "client_type": 1,
           "android_info": {
@@ -46,16 +54,16 @@
           }
         },
         {
-          "client_id": "340669933632-j7amnf0b8m5ri3v387n8hrt2pl1q9o9p.apps.googleusercontent.com",
-          "client_type": 3
-        },
-        {
           "client_id": "340669933632-hbeebr19h7gugeekh9jdlls1o2i2bo5h.apps.googleusercontent.com",
           "client_type": 1,
           "android_info": {
             "package_name": "com.unyil.kasir",
             "certificate_hash": "f50f963dfa5140e0974ca3bacc58407b2a577f26"
           }
+        },
+        {
+          "client_id": "340669933632-j7amnf0b8m5ri3v387n8hrt2pl1q9o9p.apps.googleusercontent.com",
+          "client_type": 3
         }
       ],
       "api_key": [
