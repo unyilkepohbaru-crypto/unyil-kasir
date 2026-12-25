@@ -211,6 +211,20 @@ else current+=v;
 $('paid').value=current.replace(/^0+(?=\\d)/,'');
 calcChange();
 }
+// Dukungan keyboard fisik PC, termasuk numpad kanan.
+document.addEventListener('keydown',e=>{
+ const target=e.target;
+ if(!target||target.id!=='paid')return;
+ let digit='';
+ if(/^\\d$/.test(e.key))digit=e.key;
+ else if(/^Numpad[0-9]$/.test(e.code))digit=e.code.slice(-1);
+ if(digit){
+  e.preventDefault();
+  pressCashKey(digit);
+  $('paid').focus();
+  saveSaleDraft();
+ }
+});
 document.querySelectorAll('[data-pad]').forEach(key=>{
 key.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();pressCashKey(key.dataset.pad)});
 key.disabled=false;
