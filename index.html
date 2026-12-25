@@ -20,7 +20,7 @@
 <div class="scanrow"><input id="searchProduct" placeholder="Cari nama barang..."></div><div id="productChoices" class="choices"></div>
 </div>
 
-<div class="panel"><h2>Keranjang</h2><div id="cartList" class="empty">Belum ada barang</div><div class="total"><span>Total belanja</span><strong id="cartTotal">Rp0</strong></div></div>
+<div class="panel"><h2>Keranjang</h2><div id="cartList" class="empty">Belum ada barang</div><div class="total"><span>Total belanja</span><strong id="cartTotal">Rp0</strong></div><div class="cash-summary"><span>Uang diterima</span><b id="calcPaid">Rp0</b><span>Kembalian</span><b id="calcChange">Rp0</b><span hidden>Total belanja</span><b id="calcTotal" hidden>Rp0</b></div></div>
 <div class="panel payment-panel"><h3 class="pay-title">Pilih metode pembayaran</h3>
 <div id="paymentMethods" class="payment-grid">
 <button type="button" class="payment-option selected" data-payment="Tunai"><span class="pay-icon">💵</span><b>Tunai</b><small>Uang cash</small></button>
@@ -46,7 +46,7 @@
 <button type="button" data-pad="000" class="secondary">000</button>
 <button type="button" data-pad="back" class="cash-clear">⌫</button>
 <button type="button" data-pad="clear" class="cash-clear pad-wide">HAPUS</button>
-</div><div class="cash-summary"><span>Uang diterima</span><b id="calcPaid">Rp0</b><span>Total belanja</span><b id="calcTotal">Rp0</b><span>Kembalian</span><b id="calcChange">Rp0</b></div></div></div></div>
+</div></div></div></div>
 </section>
 <section id="barang" class="page"><div class="panel"><h2>Input barang baru</h2><form id="productForm">
 <label>Nama barang<input id="pName" required placeholder="Contoh: Kertas A4"></label>
