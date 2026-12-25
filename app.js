@@ -57,10 +57,6 @@ box.innerHTML=low.length?'<b>⚠️ PERINGATAN STOK MENIPIS</b><div>'+low.map(p=
 }
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 async function openBarcodeCamera(selectId){
- const nativeCameraPermission=window.Capacitor?.Plugins?.CameraPermission;
- if(window.Capacitor?.isNativePlatform?.() && nativeCameraPermission?.request){
-  await nativeCameraPermission.request();
- }
  const preferred=await getBarcodeCameraConstraints(selectId);
  try{return await navigator.mediaDevices.getUserMedia({audio:false,video:preferred});}
  catch(firstError){
