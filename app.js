@@ -288,7 +288,36 @@ async function renderReports(){let ss=(await all('sales')).sort((a,b)=>b.date.lo
 async function renderStock(){let ss=(await all('stock')).sort((a,b)=>b.date.localeCompare(a.date));$('stockHistory').innerHTML=ss.slice(0,30).map(s=>`<div class="line"><div>${esc(s.name)}<small>${new Date(s.date).toLocaleString('id-ID')}</small></div><b>+${s.qty}</b></div>`).join('')||'<p class="empty">Belum ada riwayat stok.</p>'}
 $('reportMonth').onchange=renderReports;
 $('exportCsv').onclick=async()=>{let ss=await all('sales'),rows=[['Tanggal','Barang','Jumlah','Harga','Total Transaksi']];ss.forEach(s=>s.items.forEach(i=>rows.push([s.date,i.name,i.qty,i.price,s.total])));let csv=rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(';')).join('\n'),a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}));a.download='laporan-unyil-kasir.csv';a.click();URL.revokeObjectURL(a.href)};
-async function editProduct(id){let p=(await products()).find(x=>x.id===Number(id));if(!p)return;let name=prompt('Nama barang:',p.name);if(name===null)return;name=name.trim();if(!name){toast('Nama barang tidak boleh kosong');return}let barcode=prompt('Kode barcode:',p.barcode||'');if(barcode===null)return;barcode=barcode.trim();let ps=await products();if(barcode&&ps.some(x=>x.id!==p.id&&(x.barcode||'').trim().toLowerCase()===barcode.toLowerCase())){toast('Barcode sudah dipakai barang lain');return}let costText=prompt('Harga beli (Rp):',String(p.cost||0));if(costText===null)return;let priceText=prompt('Harga jual (Rp):',String(p.price||0));if(priceText===null)return;let cost=Number(costText),price=Number(priceText);if(!Number.isFinite(cost)||cost<0||!Number.isFinite(price)||price<0){toast('Harga harus berupa angka 0 atau lebih');return}p.name=name;p.barcode=barcode;p.cost=cost;p.price=price;await put('products',p);toast('Harga dan data barang berhasil diperbarui');render()}
+async function editProduct(id){
+ const p=(await products()).find(x=>x.id===Number(id));if(!p)return;
+ $('editProductId').value=p.id;$('editName').value=p.name||'';$('editBarcode').value=p.barcode||'';
+ $('editCost').value=Number(p.cost||0);$('editPrice').value=Number(p.price||0);$('editStock').value=Number(p.stock||0);
+ $('editPhoto').value='';const preview=$('editPhotoPreview');
+ preview.innerHTML=p.photo?'<img alt="Foto barang saat ini" src="'+p.photo+'">':'';
+ preview.hidden=!p.photo;
+ $('editProductPanel').hidden=false;
+ $('editProductPanel').scrollIntoView({behavior:'smooth',block:'start'});
+ $('editName').focus();
+}
+$('editPhoto').onchange=async()=>{
+ const file=$('editPhoto').files?.[0],box=$('editPhotoPreview');
+ if(!file)return;
+ try{const photo=await readProductPhoto(file);box.innerHTML='<img alt="Pratinjau foto barang" src="'+photo+'">';box.hidden=false}
+ catch(err){$('editPhoto').value='';toast(err.message||'Foto gagal diproses')}
+};
+$('cancelEditProduct').onclick=()=>{$('editProductForm').reset();$('editProductPanel').hidden=true;$('editPhotoPreview').hidden=true;$('editPhotoPreview').innerHTML=''};
+$('editProductForm').onsubmit=async e=>{
+ e.preventDefault();const id=Number($('editProductId').value),ps=await products(),p=ps.find(x=>x.id===id);if(!p)return;
+ const name=$('editName').value.trim(),barcode=$('editBarcode').value.trim();
+ const cost=Number($('editCost').value),price=Number($('editPrice').value),stock=Number($('editStock').value);
+ if(!name){toast('Nama barang tidak boleh kosong');return}
+ if(!Number.isFinite(cost)||cost<0||!Number.isFinite(price)||price<0||!Number.isFinite(stock)||stock<0){toast('Harga dan stok harus angka 0 atau lebih');return}
+ if(barcode&&ps.some(x=>x.id!==p.id&&(x.barcode||'').trim().toLowerCase()===barcode.toLowerCase())){toast('Barcode sudah dipakai barang lain');return}
+ try{const file=$('editPhoto').files?.[0];if(file)p.photo=await readProductPhoto(file)}catch(err){toast(err.message||'Foto gagal diproses');return}
+ Object.assign(p,{name,barcode,cost,price,stock});
+ await put('products',p);$('editProductPanel').hidden=true;$('editProductForm').reset();$('editPhotoPreview').hidden=true;$('editPhotoPreview').innerHTML='';
+ toast('Data barang berhasil diperbarui');await render();
+};
 // Tab navigation is handled by window.unyilShowPage in index.html.
 let saleLastCode='',saleLastScanAt=0,saleScanBusy=false,saleBarcodeAbsentSince=0;
 async function toggleSaleBarcodeCamera(){if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;$('scanner').pause();$('scanner').srcObject=null;$('scanner').hidden=true;$('cameraBtn').textContent='Kamera';saleLastCode='';saleBarcodeAbsentSince=0;return}if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){toast('Kamera tidak tersedia. Buka link HTTPS di Chrome dan izinkan akses kamera.');return}try{let v=$('scanner');v.hidden=false;stream=await openBarcodeCamera('saleCameraChoice');v.srcObject=stream;await v.play();$('cameraBtn').textContent='Tutup kamera';if(!('BarcodeDetector'in window)){toast('Kamera terbuka, tetapi browser belum mendukung pembacaan barcode. Perbarui Chrome.');return}let detector=new BarcodeDetector();let scan=async()=>{if(!stream)return;try{let codes=await detector.detect(v);if(codes.length){saleBarcodeAbsentSince=0;let code=codes[0].rawValue;if(code!==saleLastCode&&!saleScanBusy){saleLastCode=code;saleLastScanAt=Date.now();saleScanBusy=true;$('scanInput').value=code;$('addBarcode').click();setTimeout(()=>{saleScanBusy=false},350)}}else if(saleLastCode){if(!saleBarcodeAbsentSince)saleBarcodeAbsentSince=Date.now();else if(Date.now()-saleBarcodeAbsentSince>=700){saleLastCode='';saleBarcodeAbsentSince=0}}}catch{}if(stream)requestAnimationFrame(scan)};scan()}catch(err){if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;$('scanner').hidden=true;$('cameraBtn').textContent='Kamera';toast('Kamera gagal dibuka: '+(err?.message||'periksa izin kamera Chrome'));}}
