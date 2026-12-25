@@ -1,18 +1,22 @@
 {
   "name": "unyil-kasir-android",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
-  "description": "Android wrapper for UNYIL KASIR",
+  "description": "UNYIL KASIR Android with Google sign-in and cloud sync",
   "scripts": {
+    "build:firebase": "esbuild firebase-entry.js --bundle --format=iife --platform=browser --target=es2020 --outfile=www/firebase-entry.js",
     "android:sync": "npx cap sync android",
     "android:open": "npx cap open android"
   },
   "dependencies": {
     "@capacitor/android": "^7.4.3",
-    "@capacitor/core": "^7.4.3"
+    "@capacitor/core": "^7.4.3",
+    "@capacitor-firebase/authentication": "7.3.0",
+    "firebase": "^11.10.0"
   },
   "devDependencies": {
     "@capacitor/cli": "^7.4.3",
+    "esbuild": "^0.25.0",
     "typescript": "^5.8.3"
   }
 }
