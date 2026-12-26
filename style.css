@@ -919,7 +919,7 @@ body.pin-locked{overflow:hidden!important}
 
 /* Layout kasir desktop: kamera terpisah di kiri, transaksi di tengah, kalkulator kanan. */
 .desktop-camera-slot{display:none}
-@media (min-width:1100px){
+@media (min-width:900px){
  main > #kasir.page.active{
   display:grid!important;
   grid-template-columns:minmax(230px, .72fr) minmax(430px,1.55fr) minmax(260px,.78fr)!important;
@@ -952,6 +952,6 @@ body.pin-locked{overflow:hidden!important}
  #kasir .sale-right{grid-column:3;grid-row:1;display:block!important;width:100%!important}
  #kasir .sale-right .calculator-panel{position:sticky!important;top:130px}
 }
-@media (min-width:760px) and (max-width:1099px){
+@media (min-width:760px) and (max-width:899px){
  main > #kasir.page.active{grid-template-columns:minmax(0,1.1fr) minmax(280px,.9fr)!important}
 }
