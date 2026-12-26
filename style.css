@@ -915,3 +915,43 @@ main > .page:not(.active) { display: none !important; }
 .unyil-pin-card button{width:100%;min-height:46px}
 .unyil-pin-card small{display:block;margin-top:14px;color:#64748b}
 body.pin-locked{overflow:hidden!important}
+
+
+/* Layout kasir desktop: kamera terpisah di kiri, transaksi di tengah, kalkulator kanan. */
+.desktop-camera-slot{display:none}
+@media (min-width:1100px){
+ main > #kasir.page.active{
+  display:grid!important;
+  grid-template-columns:minmax(230px, .72fr) minmax(430px,1.55fr) minmax(260px,.78fr)!important;
+  gap:14px!important;
+  align-items:start!important;
+  max-width:100%!important;
+ }
+ #kasir .desktop-camera-slot{
+  display:block;
+  grid-column:1;
+  grid-row:1;
+  position:sticky;
+  top:130px;
+  min-width:0;
+  padding:14px;
+  background:#fff;
+  border:1px solid #dbeafe;
+  border-radius:14px;
+  box-shadow:0 2px 10px #0f172a0a;
+ }
+ #kasir .desktop-camera-slot[hidden]{display:none!important}
+ #kasir .desktop-camera-slot h2{font-size:16px;margin:0 0 8px}
+ #kasir .desktop-camera-slot p{font-size:12px;color:#64748b;margin:0 0 10px}
+ #kasir .desktop-camera-slot video#scanner{
+  display:block!important;width:100%!important;height:auto!important;max-height:280px!important;
+  aspect-ratio:4/3;object-fit:contain;margin:0;background:#071522;border-radius:10px;
+ }
+ #kasir .desktop-camera-slot video#scanner[hidden]{display:none!important}
+ #kasir .sale-left{grid-column:2;grid-row:1;display:block!important;width:100%!important}
+ #kasir .sale-right{grid-column:3;grid-row:1;display:block!important;width:100%!important}
+ #kasir .sale-right .calculator-panel{position:sticky!important;top:130px}
+}
+@media (min-width:760px) and (max-width:1099px){
+ main > #kasir.page.active{grid-template-columns:minmax(0,1.1fr) minmax(280px,.9fr)!important}
+}
