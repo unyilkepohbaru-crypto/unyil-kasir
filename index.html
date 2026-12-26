@@ -110,4 +110,30 @@
 })();
 </script>
 
+<script>
+(function(){
+ const mq=window.matchMedia('(min-width: 1100px)');
+ const kasir=document.getElementById('kasir');
+ const video=document.getElementById('scanner');
+ const saleLeft=kasir&&kasir.querySelector('.sale-left');
+ if(!kasir||!video||!saleLeft)return;
+ const slot=document.createElement('aside');
+ slot.className='desktop-camera-slot';
+ slot.innerHTML='<h2>Kamera Barcode</h2><p>Arahkan barcode ke kamera.</p>';
+ kasir.insertBefore(slot,saleLeft);
+ const originalParent=video.parentElement;
+ const originalNext=video.nextSibling;
+ function place(){
+   if(mq.matches){
+     slot.appendChild(video);
+     slot.hidden=false;
+   }else{
+     if(video.parentElement!==originalParent) originalParent.insertBefore(video,originalNext);
+     slot.hidden=true;
+   }
+ }
+ if(mq.addEventListener)mq.addEventListener('change',place);else mq.addListener(place);
+ place();
+})();
+</script>
 </body></html>
