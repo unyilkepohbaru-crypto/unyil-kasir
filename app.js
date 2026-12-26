@@ -94,55 +94,59 @@ box.innerHTML=low.length?'<b>⚠️ PERINGATAN STOK MENIPIS</b><div>'+low.map(p=
 }
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 async function getBarcodeCameraConstraints(selectId){
- const choice=$(selectId)?.value||'environment';
+ const choice=$(selectId)?.value||'default';
  if(choice==='usb-hid'||choice==='bluetooth-hid')throw new Error('Mode scanner pistol tidak memakai kamera. Pilih kolom barcode, lalu scan; scanner akan mengetik kode dan Enter.');
+ if(choice==='default')return true;
  if(choice==='usb'){
-  if(!navigator.mediaDevices?.enumerateDevices)throw new Error('USB Camera tidak didukung perangkat ini');
-  const devices=await navigator.mediaDevices.enumerateDevices();
-  const usb=devices.find(d=>d.kind==='videoinput'&&/usb|uvc|external/i.test(d.label||''));
-  if(!usb)throw new Error('USB Camera belum terdeteksi. Sambungkan kamera OTG dan izinkan akses kamera.');
+  if(!navigator.mediaDevices?.enumerateDevices)throw new Error('Browser tidak mendukung deteksi kamera. Gunakan Chrome terbaru melalui HTTPS.');
+  let devices=await navigator.mediaDevices.enumerateDevices();
+  let cameras=devices.filter(d=>d.kind==='videoinput'&&d.deviceId);
+  let usb=cameras.find(d=>/usb|uvc|external/i.test(d.label||''));
+  if(!usb&&!cameras.length){
+   // Minta izin dahulu supaya Chrome menampilkan nama kamera pada enumerateDevices.
+   let temp;
+   try{temp=await navigator.mediaDevices.getUserMedia({audio:false,video:true});}
+   catch(err){throw new Error('Izin kamera belum diberikan atau kamera sedang dipakai aplikasi lain. Aktifkan izin kamera di Chrome.');}
+   temp.getTracks().forEach(t=>t.stop());
+   devices=await navigator.mediaDevices.enumerateDevices();
+   cameras=devices.filter(d=>d.kind==='videoinput'&&d.deviceId);
+   usb=cameras.find(d=>/usb|uvc|external/i.test(d.label||''));
+  }
+  if(!usb&&cameras.length>1)usb=cameras[cameras.length-1];
+  if(!usb&&cameras.length===1)usb=cameras[0];
+  if(!usb)throw new Error('Kamera USB belum terdeteksi. Periksa kabel USB, port, dan izin kamera laptop.');
   return {deviceId:{exact:usb.deviceId}};
  }
- // Gunakan kamera yang dipilih secara tegas agar pilihan belakang tidak
- // diam-diam diarahkan ke kamera depan oleh WebView Android.
- return {facingMode:{exact:choice}};
+ if(choice==='environment'||choice==='user')return {facingMode:{ideal:choice}};
+ return true;
 }
 async function openBarcodeCamera(selectId){
+ const choice=$(selectId)?.value||'default';
  if(window.unyilCamera?.requestPermissions){
   const permission=await window.unyilCamera.requestPermissions({permissions:['camera']});
   if(permission?.camera==='denied')throw new Error('Izin kamera ditolak. Aktifkan izin Kamera pada Pengaturan Android.');
  }
- const choice=$(selectId)?.value||'environment';
+ if(!navigator.mediaDevices?.getUserMedia)throw new Error('Kamera tidak tersedia. Buka web melalui HTTPS di Google Chrome dan izinkan akses kamera.');
  const constraints=await getBarcodeCameraConstraints(selectId);
  try{
   return await navigator.mediaDevices.getUserMedia({audio:false,video:constraints});
  }catch(firstError){
   if(choice==='usb'||choice==='usb-hid'||choice==='bluetooth-hid')throw firstError;
-  if(!navigator.mediaDevices?.enumerateDevices)throw firstError;
-  const wantFront=choice==='user';
-  try{
-   let devices=await navigator.mediaDevices.enumerateDevices();
-   if(!devices.some(d=>d.kind==='videoinput'&&d.label)){
-    try{const temp=await navigator.mediaDevices.getUserMedia({audio:false,video:true});temp.getTracks().forEach(t=>t.stop());}catch{}
-    devices=await navigator.mediaDevices.enumerateDevices();
-   }
-   const cameras=devices.filter(d=>d.kind==='videoinput'&&d.deviceId);
-   const frontPattern=/(front|user|selfie|facetime|facing.?front)/i;
-   const rearPattern=/(back|rear|environment|world|facing.?back)/i;
-   let candidates=cameras.filter(d=>wantFront?frontPattern.test(d.label||''):rearPattern.test(d.label||''));
-   if(!candidates.length)candidates=wantFront?cameras.slice(1):cameras.slice(0,1);
-   for(const camera of candidates){
-    try{return await navigator.mediaDevices.getUserMedia({audio:false,video:{deviceId:{exact:camera.deviceId}}});}catch{}
-   }
-  }catch(fallbackError){}
-  throw new Error(wantFront?'Kamera depan tidak dapat dibuka. Pastikan kamera tidak sedang dipakai aplikasi lain dan izin kamera aktif.':'Kamera belakang tidak dapat dibuka. Pastikan izin kamera aktif.');
+  // Desktop webcam tidak selalu memiliki label/facingMode depan-belakang.
+  try{return await navigator.mediaDevices.getUserMedia({audio:false,video:true});}
+  catch(secondError){throw new Error('Kamera gagal dibuka. Tutup aplikasi lain yang memakai kamera, lalu izinkan kamera di Chrome. ('+(secondError?.message||firstError?.message||'izin kamera')+')');}
  }
 }
 async function refreshBarcodeCameraChoices(){
  for(const id of ['saleCameraChoice','productCameraChoice','stockCameraChoice']){
   const sel=$(id);if(!sel)continue;
   const usb=sel.querySelector('option[value="usb"]');if(!usb)continue;
-  try{const ds=await navigator.mediaDevices.enumerateDevices();const found=ds.some(d=>d.kind==='videoinput'&&/usb|uvc|external/i.test(d.label||''));usb.textContent=found?'USB Camera terdeteksi':'USB Camera (jika didukung HP)';}catch{}
+  try{
+   let ds=await navigator.mediaDevices.enumerateDevices();
+   let cams=ds.filter(d=>d.kind==='videoinput');
+   const found=cams.some(d=>/usb|uvc|external/i.test(d.label||''));
+   usb.textContent=found?'Kamera USB terdeteksi':'Kamera USB / webcam eksternal';
+  }catch{}
  }
 }
 function scannerTargetForChoice(selectId){
