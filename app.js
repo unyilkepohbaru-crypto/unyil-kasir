@@ -32,6 +32,34 @@ function soundBarcode(){kasirTone(1850,0,.095,.10)}
 function soundPayment(){kasirTone(880,0,.13,.13);kasirTone(1175,.15,.18,.13)}
 function soundChange(){kasirTone(1046,0,.12,.13);kasirTone(1318,.14,.12,.13);kasirTone(1568,.28,.24,.13)}
 
+function speakThankYouAfterPayment(){
+ try{
+  if(!('speechSynthesis' in window)||typeof SpeechSynthesisUtterance==='undefined'){
+   toast('Transaksi berhasil. Fitur suara tidak didukung browser ini.');
+   return;
+  }
+  const speak=()=>{
+   try{
+    window.speechSynthesis.cancel();
+    const utterance=new SpeechSynthesisUtterance('Terima kasih sudah berbelanja di toko kami.');
+    utterance.lang='id-ID';
+    utterance.rate=0.9;
+    utterance.pitch=1;
+    utterance.volume=1;
+    window.speechSynthesis.speak(utterance);
+   }catch(err){}
+  };
+  if(window.speechSynthesis.getVoices().length){speak();}
+  else{
+   window.speechSynthesis.onvoiceschanged=()=>{
+    window.speechSynthesis.onvoiceschanged=null;
+    speak();
+   };
+   setTimeout(speak,250);
+  }
+ }catch(err){}
+}
+
 function openDB(){return new Promise((ok,no)=>{let r=indexedDB.open(DB,1);r.onupgradeneeded=()=>{let d=r.result;for(let n of ['products','sales','stock'])if(!d.objectStoreNames.contains(n))d.createObjectStore(n,{keyPath:'id',autoIncrement:true})};r.onsuccess=()=>{db=r.result;ok()};r.onerror=()=>no(r.error)})}
 function all(store){return new Promise((ok,no)=>{let r=db.transaction(store).objectStore(store).getAll();r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)})}
 function put(store,obj){const record={...obj,_cloudId:obj._cloudId||(window.crypto&&crypto.randomUUID?crypto.randomUUID():('u'+Date.now().toString(36)+Math.random().toString(36).slice(2))),_updatedAt:window.unyilCloudApplying?Number(obj._updatedAt||Date.now()):Date.now()};return new Promise((ok,no)=>{let t=db.transaction(store,'readwrite'),r=t.objectStore(store).put(record);r.onsuccess=()=>{if(window.unyilCloudQueueUpsert)window.unyilCloudQueueUpsert(store,record);ok(r.result)};r.onerror=()=>no(r.error)})}
@@ -295,6 +323,7 @@ for(let c of cart){let p=ps.find(x=>x.id===c.id);p.stock-=c.qty;await put('produ
 let sale={date:new Date().toISOString(),items:cart.map(({id,name,price,cost,qty})=>({id,name,price,cost,qty})),total,paid,change:paymentMethod==='Tunai'?paid-total:0,paymentMethod,storeName:getStoreName(),storeAddress:getStoreAddress()};
 await put('sales',sale);
 soundPayment();
+speakThankYouAfterPayment();
 if(sale.change>0)soundChange();
 cart=[];$('paid').value='';$('paymentConfirmed').checked=false;$('searchProduct').value='';$('productChoices').innerHTML='';$('scanInput').value='';toast('Transaksi berhasil disimpan. Keranjang dan daftar barang dikosongkan. Menyiapkan struk...');
 await render();let lowNow=(await products()).filter(p=>Number(p.stock)<=2);if(lowNow.length)toast('Peringatan: '+lowNow.length+' barang stok tinggal 2 atau kurang');printReceipt(sale,null)
