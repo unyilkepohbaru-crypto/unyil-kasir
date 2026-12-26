@@ -32,32 +32,40 @@ function soundBarcode(){kasirTone(1850,0,.095,.10)}
 function soundPayment(){kasirTone(880,0,.13,.13);kasirTone(1175,.15,.18,.13)}
 function soundChange(){kasirTone(1046,0,.12,.13);kasirTone(1318,.14,.12,.13);kasirTone(1568,.28,.24,.13)}
 
-function speakThankYouAfterPayment(){
+async function speakThankYouAfterPayment(){
+ const message='Terima kasih sudah berbelanja di toko kami.';
+ // Beri jeda agar bunyi konfirmasi pembayaran selesai terlebih dahulu.
+ await new Promise(resolve=>setTimeout(resolve,350));
  try{
-  if(!('speechSynthesis' in window)||typeof SpeechSynthesisUtterance==='undefined'){
-   toast('Transaksi berhasil. Fitur suara tidak didukung browser ini.');
+  // APK memakai mesin Text-to-Speech Android asli melalui plugin Capacitor.
+  if(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform()&&window.UnyilTTS){
+   await window.UnyilTTS.speak({text:message,lang:'id-ID',rate:0.9,pitch:1.0,volume:1.0,queueStrategy:0});
    return;
   }
-  const speak=()=>{
-   try{
-    window.speechSynthesis.cancel();
-    const utterance=new SpeechSynthesisUtterance('Terima kasih sudah berbelanja di toko kami.');
-    utterance.lang='id-ID';
-    utterance.rate=0.9;
-    utterance.pitch=1;
-    utterance.volume=1;
-    window.speechSynthesis.speak(utterance);
-   }catch(err){}
-  };
-  if(window.speechSynthesis.getVoices().length){speak();}
-  else{
-   window.speechSynthesis.onvoiceschanged=()=>{
-    window.speechSynthesis.onvoiceschanged=null;
-    speak();
-   };
-   setTimeout(speak,250);
+  // Web memakai plugin TTS (Web Speech) dan fallback browser.
+  if(window.UnyilTTS){
+   await window.UnyilTTS.speak({text:message,lang:'id-ID',rate:0.9,pitch:1.0,volume:1.0,queueStrategy:0});
+   return;
   }
- }catch(err){}
+  if('speechSynthesis' in window&&typeof SpeechSynthesisUtterance!=='undefined'){
+   window.speechSynthesis.cancel();
+   const utterance=new SpeechSynthesisUtterance(message);
+   utterance.lang='id-ID';utterance.rate=0.9;utterance.pitch=1;utterance.volume=1;
+   window.speechSynthesis.speak(utterance);
+  }else{
+   toast('Transaksi berhasil, tetapi suara bicara tidak tersedia di perangkat ini.');
+  }
+ }catch(err){
+  console.error('UNYIL KASIR TTS:',err);
+  try{
+   if('speechSynthesis' in window&&typeof SpeechSynthesisUtterance!=='undefined'){
+    window.speechSynthesis.cancel();
+    const utterance=new SpeechSynthesisUtterance(message);
+    utterance.lang='id-ID';utterance.rate=0.9;utterance.pitch=1;utterance.volume=1;
+    window.speechSynthesis.speak(utterance);
+   }else toast('Transaksi berhasil, suara bicara belum tersedia.');
+  }catch(fallbackError){toast('Transaksi berhasil, suara bicara gagal dijalankan.');}
+ }
 }
 
 function openDB(){return new Promise((ok,no)=>{let r=indexedDB.open(DB,1);r.onupgradeneeded=()=>{let d=r.result;for(let n of ['products','sales','stock'])if(!d.objectStoreNames.contains(n))d.createObjectStore(n,{keyPath:'id',autoIncrement:true})};r.onsuccess=()=>{db=r.result;ok()};r.onerror=()=>no(r.error)})}

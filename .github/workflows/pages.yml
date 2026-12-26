@@ -30,6 +30,7 @@ jobs:
           npm install
           mkdir -p www
           npm run build:firebase
+          npm run build:tts
           cp www/firebase-entry.js ./firebase-entry.js
       - name: Configure Pages
         uses: actions/configure-pages@v5

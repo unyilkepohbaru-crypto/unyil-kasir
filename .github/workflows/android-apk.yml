@@ -4,6 +4,7 @@ on:
   push:
     paths:
       - 'app.js'
+      - 'tts-entry.js'
       - 'camera-entry.js'
       - 'cloud-sync.js'
       - 'pin-lock.js'
@@ -46,7 +47,9 @@ jobs:
         run: |
           mkdir -p www
           cp index.html style.css app.js cloud-sync.js pin-lock.js manifest.webmanifest unyil-kasir-icon.svg sw.js www/
-          cp camera-entry.js www/
+          cp camera-entry.js tts-entry.js www/
+          npm run build:tts
+          cp tts-entry.bundle.js www/
           npm run build:camera
           npm run build:firebase
 
